@@ -53,12 +53,12 @@ function JoinRoom({ onClose, onJoin }) {
 
   const handleJoin = async (e) => {
     e.preventDefault();
-    if(!isAuthenticated){
-      navigate("/login");
-      toast.error("You have to login first");
-      onClose();
-      return;
-    }
+    // if(!isAuthenticated){
+    //   navigate("/login");
+    //   toast.error("You have to login first");
+    //   onClose();
+    //   return;
+    // }
     if (joined) return toast.error("Already in a room!");
 
     try {

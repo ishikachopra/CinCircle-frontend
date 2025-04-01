@@ -20,11 +20,10 @@ const Room = () => {
       <div className={`flex-grow ${isChatVisible ? "w-2/3" : "w-full"}`}>
         <VideoApp room={room} />
       </div>
-      {isChatVisible && (
-        <div className="w-1/3 flex-grow">
-          <ChatApp room={room} onClose={toggleChat} />
-        </div>
-      )}
+          {/* Chat Section (Always in DOM but hidden when not visible) */}
+          <div className={`w-1/3 flex-grow ${isChatVisible ? "" : "hidden"}`}>
+              <ChatApp room={room} onClose={toggleChat} />
+          </div>
       {!isChatVisible && (
         <button
           className="fixed bottom-4 right-4 bg-blue-500 text-white p-4 rounded-full shadow-lg hover:bg-blue-600 transition"

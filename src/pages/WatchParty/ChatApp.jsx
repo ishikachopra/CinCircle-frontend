@@ -258,13 +258,19 @@ const ChatApp = ({ room ,onClose}) => {
             {isDropdownVisible && (
               <div className="absolute right-0 mt-2 bg-gray-800 border border-gray-700 rounded-md shadow-lg w-40 z-10 font-normal text-base">
                 <button
-                  onClick={onClose}
+                  onClick={() => {
+                    onClose();
+                    toggleDropdown(); 
+                  }}
                   className="w-full text-left px-4 py-2 text-white hover:bg-gray-700"
                 >
                   Close Chat
                 </button>
                 <button
-                  onClick={handleShowUsers}
+                  onClick={() => {
+                    handleShowUsers();
+                    toggleDropdown(); 
+                  }}
                   className="w-full text-left px-4 py-2 text-white hover:bg-gray-700"
                 >
                  Show Users
