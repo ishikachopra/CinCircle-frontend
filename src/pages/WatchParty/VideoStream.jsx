@@ -185,7 +185,7 @@ const VideoApp = () => {
       {/* Video Section */}
       <div className="w-full rounded-lg p-2 shadow-lg ">
         <video ref={videoRef} className="w-full rounded-lg shadow-lg flex flex-col justify-start items-start" controls>
-          <source src="your-video-file.mkv" type="video/mp4" />
+          <source src="your-video-file.mp4" type="video/mp4" />
           Your browser does not support the video tag.
         </video>
       </div>

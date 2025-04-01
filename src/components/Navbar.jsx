@@ -1,14 +1,27 @@
 import { useState, useContext } from "react";
-import { NavLink } from "react-router-dom";
+import { NavLink, useNavigate } from "react-router-dom";
 import { motion, AnimatePresence } from "framer-motion";
 import { Film } from "lucide-react";
 import { useAuthStore } from "../store/authStore";
 import JoinRoom from "./Join";
+import { FaUserCircle } from "react-icons/fa";
 
 const Navbar = () => {
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const [isJoinModalOpen, setIsJoinModalOpen] = useState(false);
-  const { user } = useAuthStore();
+  const [isOpen, setIsOpen] = useState(false);
+  const { user, logout } = useAuthStore();
+  const navigate = useNavigate();
+
+  const handleLogout = async () => {
+    try {
+      await logout();
+      setIsOpen(false);
+      navigate("/");
+    } catch (error) {
+      console.log(error);
+    }
+  };
 
   return (
     <motion.nav
@@ -57,14 +70,46 @@ const Navbar = () => {
           </motion.a>
         </div>
         {user ? (
-          <span className="text-white font-medium">{user.name}</span>
+          <div className="relative">
+            {/* Profile Icon */}
+            <span
+              className="text-white font-medium cursor-pointer"
+              onClick={() => setIsOpen(!isOpen)}
+            >
+              <FaUserCircle size={30} />
+            </span>
+
+            {/* Dropdown Menu */}
+            {isOpen && (
+              <div className="absolute right-0 mt-2 w-48 bg-gray-800 text-white rounded-lg shadow-lg p-2">
+                <span className="block px-4 py-2">{user.name}</span>
+                <hr className="border-gray-600 my-2" />
+
+                {/* Go to Profile Button */}
+                <NavLink to="/user-profile">
+                  <button
+                    className="block w-full text-left px-4 py-2 hover:bg-gray-700 rounded"
+                  >
+                    Go to Profile
+                  </button>
+                </NavLink>
+                {/* Logout Button */}
+                <button
+                  onClick={handleLogout}
+                  className="block w-full text-left px-4 py-2 hover:bg-red-600 rounded"
+                >
+                  Logout
+                </button>
+              </div>
+            )}
+          </div>
         ) : (
           <div className="flex">
             <NavLink to="/signup">
               <motion.button
                 whileHover={{ scale: 1.05 }}
                 whileTap={{ scale: 0.95 }}
-                className="bg-purple-600 text-white px-6 py-2 rounded-none first:rounded-l-full mr-4 last:rounded-r-full hover:bg-purple-700 transition shadow-lg shadow-purple-500/20"
+                className="bg-purple-600 text-white px-6 py-2 rounded-none mr-2 first:rounded-l-full last:rounded-r-full hover:bg-purple-700 transition shadow-lg shadow-purple-500/20"
               >
                 Sign Up
               </motion.button>

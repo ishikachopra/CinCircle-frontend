@@ -12,6 +12,7 @@ import { Toaster } from "react-hot-toast";
 import { BrowserRouter as Router, Routes, Route, useLocation } from "react-router-dom";
 import MovieUploadForm from "./pages/Movies/Upload";
 import Room from "./pages/WatchParty/room";
+import Profile from "./pages/Profile/profile";
 
 const Layout = ({ children }) => {
   const location = useLocation();
@@ -37,6 +38,7 @@ function App() {
           <Route path="/signup" element={<SignUp />} />
           <Route path="/verify-email" element={<Verify />} />
           <Route path="/forgot-password" element={<ForgotPassword />} />
+          <Route path="/user-profile" element={<Profile />} />
           <Route path="/reset-password/:token" element={<ResetPasswordPage />} />
           <Route path="/movie-upload-form" element={<MovieUploadForm />} />
           <Route path="/join-chat-room" element={<Room />} />
