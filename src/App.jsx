@@ -1,50 +1,49 @@
-import './App.css'
+import "./App.css";
 import Footer from "./components/Footer";
 import Navbar from "./components/Navbar";
 import CineCircleLandingPage from "./pages/Movies/Movies";
 import Login from "./pages/Authorization/Login";
 import SignUp from "./pages/Authorization/Signup";
 import Home from "./pages/Landing/home";
-import Verify from './pages/Authorization/Verify';
-import ForgotPassword from './pages/Authorization/ForgotPassword';
-import ResetPasswordPage from './pages/Authorization/ResetPassword';
+import Verify from "./pages/Authorization/Verify";
+import ForgotPassword from "./pages/Authorization/ForgotPassword";
+import ResetPasswordPage from "./pages/Authorization/ResetPassword";
 import { Toaster } from "react-hot-toast";
-import { BrowserRouter as Router, Routes, Route } from 'react-router-dom';
-import MovieUploadForm from './pages/Movies/Upload';
-import Room from './pages/WatchParty/room';
-function App() {
+import { BrowserRouter as Router, Routes, Route, useLocation } from "react-router-dom";
+import MovieUploadForm from "./pages/Movies/Upload";
+import Room from "./pages/WatchParty/room";
 
-  // return (
-  //   <div className="min-h-screen bg-blue-950 bg-opacity-90 backdrop-blur-xl">
-  //     {/* <CineCircleLandingPage/> */}
-  //     <Page/>
+const Layout = ({ children }) => {
+  const location = useLocation();
+  const hideNavAndFooter = location.pathname === "/join-chat-room"; // Hide for this route
 
-  //   </div>
-  // )
   return (
-    <>
-      
-      <Router>
-        <div className="w-full">
-          <Navbar className="fixed top-0 w-full z-50" />
-          <Routes>
-            <Route path="/" element={<Home />} />
-            <Route path="/movies" element={<CineCircleLandingPage />} />
-            <Route path='/login' element={<Login />} />
-            <Route path='/signup' element={<SignUp />} />
-            <Route path="/verify-email" element={<Verify/>}/>
-            <Route path="/forgot-password" element={<ForgotPassword/> }/>
-            <Route path="/reset-password/:token" element={<ResetPasswordPage/> }/>
-            <Route path="movie-upload-form" element={<MovieUploadForm/> }/>
-            <Route path="/join-chat-room" element={<Room/> }/>
-          </Routes>
+    <div className="w-full">
+      {!hideNavAndFooter && <Navbar className="fixed top-0 w-full z-50" />}
+      {children}
+      {!hideNavAndFooter && <Footer className="fixed bottom-0 w-full" />}
+    </div>
+  );
+};
 
+function App() {
+  return (
+    <Router>
+      <Layout>
+        <Routes>
+          <Route path="/" element={<Home />} />
+          <Route path="/movies" element={<CineCircleLandingPage />} />
+          <Route path="/login" element={<Login />} />
+          <Route path="/signup" element={<SignUp />} />
+          <Route path="/verify-email" element={<Verify />} />
+          <Route path="/forgot-password" element={<ForgotPassword />} />
+          <Route path="/reset-password/:token" element={<ResetPasswordPage />} />
+          <Route path="/movie-upload-form" element={<MovieUploadForm />} />
+          <Route path="/join-chat-room" element={<Room />} />
+        </Routes>
+      </Layout>
 
-          {/* Fixed Footer */}
-          <Footer className="fixed bottom-0 w-full" />
-        </div>
-      </Router>
-    <Toaster
+      <Toaster
         position="top-right"
         toastOptions={{
           style: {
@@ -66,9 +65,8 @@ function App() {
           },
         }}
       />
-    </>
+    </Router>
   );
-
 }
 
-export default App
+export default App;

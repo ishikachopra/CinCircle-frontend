@@ -64,7 +64,7 @@ const Navbar = () => {
               <motion.button
                 whileHover={{ scale: 1.05 }}
                 whileTap={{ scale: 0.95 }}
-                className="bg-purple-600 text-white px-6 py-2 rounded-none first:rounded-l-full last:rounded-r-full hover:bg-purple-700 transition shadow-lg shadow-purple-500/20"
+                className="bg-purple-600 text-white px-6 py-2 rounded-none first:rounded-l-full mr-4 last:rounded-r-full hover:bg-purple-700 transition shadow-lg shadow-purple-500/20"
               >
                 Sign Up
               </motion.button>

@@ -145,15 +145,20 @@
 import React, { useEffect, useState, useRef } from "react";
 import io from "socket.io-client";
 import { useLocation } from "react-router-dom";
+import { EllipsisVerticalIcon } from '@heroicons/react/24/solid';
+
+
 
 const socket = io("ws://localhost:8000");
 
-const ChatApp = ({ room }) => {
+const ChatApp = ({ room ,onClose}) => {
   const [name, setName] = useState("");
   const [message, setMessage] = useState("");
   const [messages, setMessages] = useState([]);
   const [users, setUsers] = useState([]);
   const [rooms, setRooms] = useState([]);
+  const [isDropdownVisible, setIsDropdownVisible] = useState(false);
+  const [isUsersVisible, setIsUsersVisible] = useState(false);
   const [activity, setActivity] = useState("");
   const chatDisplayRef = useRef(null);
   const location = useLocation();
@@ -209,12 +214,26 @@ const ChatApp = ({ room }) => {
     };
   }, [location.search, room]);
 
+  useEffect(() => {
+    scrollToBottom();
+  }, [messages]);
+
   const sendMessage = (e) => {
     e.preventDefault();
     if (name && message && room) {
       socket.emit("message", { name, text: message });
       setMessage("");
     }
+  };
+
+
+  const handleShowUsers = () => {
+    setIsUsersVisible(!isUsersVisible);  // Toggle users list visibility
+  };
+
+
+  const toggleDropdown = () => {
+    setIsDropdownVisible(!isDropdownVisible);
   };
 
   const scrollToBottom = () => {
@@ -227,13 +246,38 @@ const ChatApp = ({ room }) => {
     <main>
       <div className="flex flex-col h-full w-full max-w-3xl mx-auto bg-gray-900 shadow-lg rounded-lg border border-gray-800">
         {/* Header */}
-        <div className="bg-gray-800 text-white py-4 px-6 text-lg font-bold rounded-t-lg shadow-md">
-          Chat Room: {room}
+        <div className="bg-gray-800 text-white py-4 px-6 text-lg font-bold rounded-t-lg shadow-md flex justify-between items-center">
+          <span>Chat Room: {room}</span>
+          <div className="relative">
+            <EllipsisVerticalIcon
+              onClick={toggleDropdown}
+              className="w-6 h-6 cursor-pointer"
+            />
+
+            {/* Dropdown Menu */}
+            {isDropdownVisible && (
+              <div className="absolute right-0 mt-2 bg-gray-800 border border-gray-700 rounded-md shadow-lg w-40 z-10 font-normal text-base">
+                <button
+                  onClick={onClose}
+                  className="w-full text-left px-4 py-2 text-white hover:bg-gray-700"
+                >
+                  Close Chat
+                </button>
+                <button
+                  onClick={handleShowUsers}
+                  className="w-full text-left px-4 py-2 text-white hover:bg-gray-700"
+                >
+                 Show Users
+                </button>
+              </div>
+            )}
+          </div>
         </div>
+        {isUsersVisible && 
         <div className="p-3 border-t border-gray-800 bg-gray-900 text-gray-300">
-          <UserList users={users} />
-          {/* <RoomList rooms={rooms} /> */}
-        </div>
+         <UserList users={users} /> 
+          
+        </div>}
         {/* Messages Container */}
         <div
           className="flex-1 overflow-y-auto p-4 space-y-4 text-white bg-gray-950"
@@ -268,16 +312,16 @@ const ChatApp = ({ room }) => {
 
                 {/* Message Box */}
                 <div
-                  className={`p-3 rounded-lg max-w-xs shadow-md mt-1 ${messageBg}`}
+                  className={`pb-3 rounded-lg max-w-s shadow-md mt-1 ${messageBg}`}
                 >
                     {msg.name != "Admin" && (
                   <div
-                    className={`px-3 py-1 text-sm max-w-xs font-semibold rounded-md ${nameBg}`}
+                    className={`px-3 py-2 text-sm min-w-l font-semibold rounded-t-md ${nameBg}`}
                   >
                     {msg.name}
                   </div>
                 )}
-                  <p className="text-sm">{msg.text}</p>
+                  <p className="text-sm px-3 pt-2">{msg.text}</p>
                 </div>
 
                 {/* Timestamp */}
@@ -306,12 +350,12 @@ const ChatApp = ({ room }) => {
             onChange={(e) => setMessage(e.target.value)}
             onKeyPress={() => socket.emit("activity", name)}
             placeholder="Type your message..."
-            className="flex-1 p-2 border border-gray-700 rounded-lg bg-gray-950 text-white focus:outline-none focus:ring-2 focus:ring-green-500"
+            className="flex-1 p-2 border border-gray-700 rounded-lg bg-gray-950 text-white focus:outline-none focus:ring-2 focus:ring-purple-500"
             required
           />
           <button
             type="submit"
-            className="ml-3 bg-green-600 text-white px-5 py-2 rounded-lg hover:bg-green-700 transition duration-200 shadow-md"
+            className="ml-3 bg-purple-600 text-white px-5 py-2 rounded-lg hover:bg-purple-700 transition duration-200 shadow-md"
           >
             Send
           </button>
@@ -323,7 +367,7 @@ const ChatApp = ({ room }) => {
 
 const UserList = ({ users }) => (
   <p className="user-list">
-    <em>Users in room:</em> {users.map((user) => user.name).join(", ")}
+    <em>USERS:</em> {users.map((user) => user.name).join(", ")}
   </p>
 );
 

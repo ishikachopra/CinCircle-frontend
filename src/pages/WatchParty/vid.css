@@ -1,13 +1,10 @@
-
-  
   body {
     background-color: #000;
     color: #fff;
   }
   
   main {
-    height: 95vh;
-    padding: 1rem;
+    height: 98vh;
     display: flex;
     flex-flow: column;
   }
@@ -24,7 +21,7 @@
   
   input {
     flex-grow: 1;
-    max-width: calc(80% - .25rem);
+    /* max-width: calc(80% - .25rem); */
   }
   
   
@@ -149,8 +146,8 @@
   }
   
   .video-container {
-    width: 300px;
-    height: 230px;
+    width: 270px;
+    height: 200px;
     background-color: #000;
     display: flex;
     justify-content: center;

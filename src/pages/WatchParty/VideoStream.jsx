@@ -2,6 +2,8 @@ import React, { useState, useEffect, useRef } from "react";
 import useAgoraStore from "../../store/agoraStore";
 import io from "socket.io-client";
 import "./vid.css"
+import { FaMicrophone, FaMicrophoneSlash, FaVideo, FaVideoSlash, FaSignOutAlt } from 'react-icons/fa';
+import { useNavigate } from "react-router-dom";
 
 const APP_ID = "dbb30a915e6841f7b514c34ac1f65caa";
 const TOKEN ="007eJxTYHjcE7lrKcv7TqaHc4zqapzd7J1N3NqOrb3Tv3FVWHPORzcFhpSkJGODREtD01QzCxPDNPMkU0OTZGOTxGTDNDPT5MTEGdWv0xsCGRnk3NJYGBkgEMTnYihPTSoqSXZJzc1nYAAARjgiUQ==";
@@ -19,6 +21,8 @@ const VideoApp = () => {
   const localTracks = useAgoraStore((state) => state.localTracks);
   const setLocalTracks = useAgoraStore((state) => state.setLocalTracks);
   const setJoined = useAgoraStore((state) => state.setJoined);
+
+  const navigate = useNavigate();
 
   useEffect(() => {
     // Listen for play event
@@ -41,6 +45,30 @@ const VideoApp = () => {
       socket.off("video-play");
       socket.off("video-pause");
     };
+  }, []);
+
+  useEffect(() => {
+    const video = videoRef.current;
+
+    if (video) {
+      // Emit play event when video is played
+      const handlePlay = () => {
+        socket.emit("video-play", video.currentTime);
+      };
+
+      // Emit pause event when video is paused
+      const handlePause = () => {
+        socket.emit("video-pause", video.currentTime);
+      };
+
+      video.addEventListener("play", handlePlay);
+      video.addEventListener("pause", handlePause);
+
+      return () => {
+        video.removeEventListener("play", handlePlay);
+        video.removeEventListener("pause", handlePause);
+      };
+    }
   }, []);
 
   useEffect(() => {
@@ -135,21 +163,7 @@ const VideoApp = () => {
     setRemoteUsers({});
     await client.leave();
     setJoined(false);
-  };
-
-  const playVideo = () => {
-    if (videoRef.current) {
-      socket.emit("video-play", videoRef.current.currentTime);
-      videoRef.current.play();
-    }
-  };
-
-  // Pause video and emit event
-  const pauseVideo = () => {
-    if (videoRef.current) {
-      socket.emit("video-pause", videoRef.current.currentTime);
-      videoRef.current.pause();
-    }
+    navigate('/');
   };
 
   const toggleMic = async () => {
@@ -167,31 +181,17 @@ const VideoApp = () => {
   };
 
   return (
-    <div className="bg-black text-white min-h-screen flex flex-col items-center p-4">
+    <div className="bg-black text-white min-h-screen flex flex-col items-center">
       {/* Video Section */}
-      <div className="w-full rounded-lg p-6 shadow-lg">
-        <video ref={videoRef} className="w-full rounded-lg shadow-lg" controls>
-          <source src="your-video-file.mp4" type="video/mp4" />
+      <div className="w-full rounded-lg p-2 shadow-lg ">
+        <video ref={videoRef} className="w-full rounded-lg shadow-lg flex flex-col justify-start items-start" controls>
+          <source src="your-video-file.mkv" type="video/mp4" />
           Your browser does not support the video tag.
         </video>
-        <div className="mt-4 flex justify-center gap-4">
-          <button
-            onClick={playVideo}
-            className="bg-purple-600 text-white px-6 py-2 rounded-full  hover:bg-purple-700 transition shadow-lg shadow-purple-500/20"
-          >
-            Play
-          </button>
-          <button
-            onClick={pauseVideo}
-            className="bg-purple-600 text-white px-6 py-2 rounded-full  hover:bg-purple-700 transition shadow-lg shadow-purple-500/20"
-          >
-            Pause
-          </button>
-        </div>
       </div>
 
       {/* Video Streams */}
-      <div id="stream-wrapper" className="flex flex-col items-center w-full max-w-4xl mt-6">
+      <div id="stream-wrapper" className="flex flex-col items-center w-full max-w-4xl ">
         <div id="video-streams" className="flex flex-wrap gap-4 justify-center p-4">
           <div
             id="local-stream"
@@ -206,21 +206,21 @@ const VideoApp = () => {
       <div id="stream-controls" className="flex flex-wrap justify-center gap-4 mt-6 p-4">
         <button
           onClick={leaveStream}
-          className="bg-red-600 text-white px-6 py-2 rounded-full  hover:bg-purple-700 transition shadow-lg shadow-purple-500/20"
+          className="bg-red-600 text-white px-6 py-2 rounded-full hover:bg-purple-700 transition shadow-lg shadow-purple-500/20"
         >
-          Leave Stream
+          <FaSignOutAlt className="text-white" />
         </button>
         <button
           onClick={toggleMic}
-          className="bg-purple-600 text-white px-6 py-2 rounded-full  hover:bg-purple-700 transition shadow-lg shadow-purple-500/20"
+          className="bg-purple-600 text-white px-6 py-2 rounded-full hover:bg-purple-700 transition shadow-lg shadow-purple-500/20"
         >
-          {micEnabled ? "Mute Mic" : "Unmute Mic"}
+          {micEnabled ? <FaMicrophone className="text-white" /> : <FaMicrophoneSlash className="text-white" />}
         </button>
         <button
           onClick={toggleCamera}
-          className="bg-purple-600 text-white px-6 py-2 rounded-full  hover:bg-purple-700 transition shadow-lg shadow-purple-500/20"
+          className="bg-purple-600 text-white px-6 py-2 rounded-full hover:bg-purple-700 transition shadow-lg shadow-purple-500/20"
         >
-          {videoEnabled ? "Disable Video" : "Enable Video"}
+          {videoEnabled ? <FaVideo className="text-white" /> : <FaVideoSlash className="text-white" />}
         </button>
       </div>
     </div>
