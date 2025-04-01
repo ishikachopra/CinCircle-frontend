@@ -1,0 +1,336 @@
+// import React, { useEffect, useState, useRef } from "react";
+// import io from "socket.io-client";
+// import { useLocation } from "react-router-dom";
+// import VideoApp from "./VideoStream";
+
+// const socket = io("ws://localhost:8000");
+
+// const ChatRoom = () => {
+//     const [name, setName] = useState("");
+//     const [room, setRoom] = useState("");
+//     const [message, setMessage] = useState("");
+//     const [messages, setMessages] = useState([]);
+//     const [users, setUsers] = useState([]);
+//     const [rooms, setRooms] = useState([]);
+//     const [activity, setActivity] = useState("");
+//     const chatDisplayRef = useRef(null);
+//     const location = useLocation();
+
+//     useEffect(() => {
+//         if (!socket.connected) {
+//             socket.connect();
+//         }
+
+//         socket.on("message", (message) => {
+//             console.log("Received message:", message);
+//         });
+
+//         return () => {
+//             socket.off("message");
+//             socket.disconnect();
+//         };
+//     }, []);
+
+//     useEffect(() => {
+//         const queryParams = new URLSearchParams(location.search);
+//         const userName = queryParams.get("name");
+//         const userRoom = queryParams.get("room");
+
+//         if (userName && userRoom) {
+//             setName(userName);
+//             setRoom(userRoom);
+//             socket.emit("enterRoom", { name: userName, room: userRoom });
+//         }
+
+//         socket.on("message", (data) => {
+//             setActivity("");
+//             setMessages((prev) => [...prev, data]);
+//             scrollToBottom();
+//         });
+
+//         socket.on("activity", (name) => {
+//             setActivity(`${name} is typing...`);
+//             setTimeout(() => setActivity(""), 3000);
+//         });
+
+//         socket.on("userList", ({ users }) => {
+//             setUsers(users);
+//         });
+
+//         socket.on("roomList", ({ rooms }) => {
+//             setRooms(rooms);
+//         });
+
+//         return () => {
+//             socket.off("message");
+//             socket.off("activity");
+//             socket.off("userList");
+//             socket.off("roomList");
+//         };
+//     }, [location.search]);
+
+//     const sendMessage = (e) => {
+//         e.preventDefault();
+//         if (name && message && room) {
+//             socket.emit("message", { name, text: message });
+//             setMessage("");
+//         }
+//     };
+
+//     const scrollToBottom = () => {
+//         if (chatDisplayRef.current) {
+//             chatDisplayRef.current.scrollTop = chatDisplayRef.current.scrollHeight;
+//         }
+//     };
+
+//     return (
+//         <>
+//             <VideoApp room={room} />
+//         <main>
+//             <ul className="chat-display" ref={chatDisplayRef}>
+//                 {messages.map((msg, index) => {
+//                     let alignmentClass = msg.name === "Admin"
+//                         ? "post--center"
+//                         : msg.name === name
+//                             ? "post--left"
+//                             : "post--right";
+
+//                     return (
+//                         <li key={index} className={`post ${alignmentClass}`}>
+//                             <div className={`post__header ${msg.name === "Admin" ? "post__header--admin" : msg.name === name ? "post__header--user" : "post__header--reply"}`}>
+//                                 {msg.name !== "Admin" && <span className="post__header--name">{msg.name}</span>}
+//                                 {msg.name !== "Admin" && <span className="post__header--time">{msg.time}</span>}
+//                             </div>
+//                             <div className="post__text">{msg.text}</div>
+//                         </li>
+//                     );
+//                 })}
+//             </ul>
+
+//             <p className="activity">{activity}</p>
+
+//             <UserList users={users} />
+//             <RoomList rooms={rooms} />
+
+//             <form onSubmit={sendMessage} className="form-msg">
+//                 <input
+//                     type="text"
+//                     value={message}
+//                     onChange={(e) => setMessage(e.target.value)}
+//                     onKeyPress={() => socket.emit("activity", name)}
+//                     placeholder="Your message"
+//                     required
+//                 />
+//                 <button type="submit">Send</button>
+//             </form>
+//         </main>
+//         </>
+//     );
+// };
+
+// const UserList = ({ users }) => (
+//     <p className="user-list">
+//         <em>Users in room:</em> {users.map((user, i) => user.name).join(", ")}
+//     </p>
+// );
+
+// const RoomList = ({ rooms }) => (
+//     <p className="room-list">
+//         <em>Active Rooms:</em> {rooms.join(", ")}
+//     </p>
+// );
+
+// export default ChatRoom;
+
+import React, { useEffect, useState, useRef } from "react";
+import io from "socket.io-client";
+import { useLocation } from "react-router-dom";
+
+const socket = io("ws://localhost:8000");
+
+const ChatApp = ({ room }) => {
+  const [name, setName] = useState("");
+  const [message, setMessage] = useState("");
+  const [messages, setMessages] = useState([]);
+  const [users, setUsers] = useState([]);
+  const [rooms, setRooms] = useState([]);
+  const [activity, setActivity] = useState("");
+  const chatDisplayRef = useRef(null);
+  const location = useLocation();
+
+  useEffect(() => {
+    if (!socket.connected) {
+      socket.connect();
+    }
+
+    socket.on("message", (message) => {
+      console.log("Received message:", message);
+    });
+
+    return () => {
+      socket.off("message");
+      socket.disconnect();
+    };
+  }, []);
+
+  useEffect(() => {
+    const queryParams = new URLSearchParams(location.search);
+    const userName = queryParams.get("name");
+
+    if (userName && room) {
+      setName(userName);
+      socket.emit("enterRoom", { name: userName, room });
+    }
+
+    socket.on("message", (data) => {
+      setActivity("");
+      setMessages((prev) => [...prev, data]);
+      scrollToBottom();
+    });
+
+    socket.on("activity", (name) => {
+      setActivity(`${name} is typing...`);
+      setTimeout(() => setActivity(""), 3000);
+    });
+
+    socket.on("userList", ({ users }) => {
+      setUsers(users);
+    });
+
+    socket.on("roomList", ({ rooms }) => {
+      setRooms(rooms);
+    });
+
+    return () => {
+      socket.off("message");
+      socket.off("activity");
+      socket.off("userList");
+      socket.off("roomList");
+    };
+  }, [location.search, room]);
+
+  const sendMessage = (e) => {
+    e.preventDefault();
+    if (name && message && room) {
+      socket.emit("message", { name, text: message });
+      setMessage("");
+    }
+  };
+
+  const scrollToBottom = () => {
+    if (chatDisplayRef.current) {
+      chatDisplayRef.current.scrollTop = chatDisplayRef.current.scrollHeight;
+    }
+  };
+
+  return (
+    <main>
+      <div className="flex flex-col h-full w-full max-w-3xl mx-auto bg-gray-900 shadow-lg rounded-lg border border-gray-800">
+        {/* Header */}
+        <div className="bg-gray-800 text-white py-4 px-6 text-lg font-bold rounded-t-lg shadow-md">
+          Chat Room: {room}
+        </div>
+        <div className="p-3 border-t border-gray-800 bg-gray-900 text-gray-300">
+          <UserList users={users} />
+          {/* <RoomList rooms={rooms} /> */}
+        </div>
+        {/* Messages Container */}
+        <div
+          className="flex-1 overflow-y-auto p-4 space-y-4 text-white bg-gray-950"
+          ref={chatDisplayRef}
+        >
+          {messages.map((msg, index) => {
+            let alignmentClass =
+              msg.name === "Admin"
+                ? "items-center"
+                : msg.name === name
+                ? "items-end"
+                : "items-start";
+
+            let messageBg =
+              msg.name === "Admin"
+                ? " text-white"
+                : msg.name === name
+                ? "bg-green-600 text-white"
+                : "bg-gray-800 text-white";
+
+            let nameBg =
+              msg.name === "Admin"
+                ? "bg-gray-600 text-white"
+                : msg.name === name
+                ? "bg-green-800 text-white"
+                : "bg-gray-700 text-white";
+
+            return (
+              <div key={index} className={`flex flex-col ${alignmentClass}`}>
+                {/* Name Highlight */}
+                
+
+                {/* Message Box */}
+                <div
+                  className={`p-3 rounded-lg max-w-xs shadow-md mt-1 ${messageBg}`}
+                >
+                    {msg.name != "Admin" && (
+                  <div
+                    className={`px-3 py-1 text-sm max-w-xs font-semibold rounded-md ${nameBg}`}
+                  >
+                    {msg.name}
+                  </div>
+                )}
+                  <p className="text-sm">{msg.text}</p>
+                </div>
+
+                {/* Timestamp */}
+                <span className="text-xs text-gray-400 mt-1">{msg.time}</span>
+              </div>
+            );
+          })}
+        </div>
+
+        {/* Typing Indicator */}
+        {activity && (
+          <p className="text-sm text-gray-400 px-4 pb-2">{activity}</p>
+        )}
+
+        {/* User & Room List */}
+
+
+        {/* Message Input */}
+        <form
+          onSubmit={sendMessage}
+          className="flex p-3 border-t border-gray-800 bg-gray-900"
+        >
+          <input
+            type="text"
+            value={message}
+            onChange={(e) => setMessage(e.target.value)}
+            onKeyPress={() => socket.emit("activity", name)}
+            placeholder="Type your message..."
+            className="flex-1 p-2 border border-gray-700 rounded-lg bg-gray-950 text-white focus:outline-none focus:ring-2 focus:ring-green-500"
+            required
+          />
+          <button
+            type="submit"
+            className="ml-3 bg-green-600 text-white px-5 py-2 rounded-lg hover:bg-green-700 transition duration-200 shadow-md"
+          >
+            Send
+          </button>
+        </form>
+      </div>
+    </main>
+  );
+};
+
+const UserList = ({ users }) => (
+  <p className="user-list">
+    <em>Users in room:</em> {users.map((user) => user.name).join(", ")}
+  </p>
+);
+
+const RoomList = ({ rooms }) => (
+  <p className="room-list">
+    <em>Active Rooms:</em> {rooms.join(", ")}
+  </p>
+);
+
+export default ChatApp;

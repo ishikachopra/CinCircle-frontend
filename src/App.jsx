@@ -11,6 +11,7 @@ import ResetPasswordPage from './pages/Authorization/ResetPassword';
 import { Toaster } from "react-hot-toast";
 import { BrowserRouter as Router, Routes, Route } from 'react-router-dom';
 import MovieUploadForm from './pages/Movies/Upload';
+import Room from './pages/WatchParty/room';
 function App() {
 
   // return (
@@ -35,6 +36,7 @@ function App() {
             <Route path="/forgot-password" element={<ForgotPassword/> }/>
             <Route path="/reset-password/:token" element={<ResetPasswordPage/> }/>
             <Route path="movie-upload-form" element={<MovieUploadForm/> }/>
+            <Route path="/join-chat-room" element={<Room/> }/>
           </Routes>
 
 

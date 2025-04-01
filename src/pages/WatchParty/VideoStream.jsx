@@ -1,0 +1,230 @@
+import React, { useState, useEffect, useRef } from "react";
+import useAgoraStore from "../../store/agoraStore";
+import io from "socket.io-client";
+import "./vid.css"
+
+const APP_ID = "dbb30a915e6841f7b514c34ac1f65caa";
+const TOKEN ="007eJxTYHjcE7lrKcv7TqaHc4zqapzd7J1N3NqOrb3Tv3FVWHPORzcFhpSkJGODREtD01QzCxPDNPMkU0OTZGOTxGTDNDPT5MTEGdWv0xsCGRnk3NJYGBkgEMTnYihPTSoqSXZJzc1nYAAARjgiUQ==";
+const CHANNEL = "webrtcDemo";
+
+const socket = io("http://localhost:8000");
+
+const VideoApp = () => {
+  const [remoteUsers, setRemoteUsers] = useState({});
+  const [micEnabled, setMicEnabled] = useState(true);
+  const [videoEnabled, setVideoEnabled] = useState(true);
+  const videoRef = useRef(null);
+
+  const client = useAgoraStore((state) => state.client);
+  const localTracks = useAgoraStore((state) => state.localTracks);
+  const setLocalTracks = useAgoraStore((state) => state.setLocalTracks);
+  const setJoined = useAgoraStore((state) => state.setJoined);
+
+  useEffect(() => {
+    // Listen for play event
+    socket.on("video-play", (currentTime) => {
+      if (videoRef.current) {
+        videoRef.current.currentTime = currentTime;
+        videoRef.current.play();
+      }
+    });
+
+    // Listen for pause event
+    socket.on("video-pause", (currentTime) => {
+      if (videoRef.current) {
+        videoRef.current.currentTime = currentTime;
+        videoRef.current.pause();
+      }
+    });
+
+    return () => {
+      socket.off("video-play");
+      socket.off("video-pause");
+    };
+  }, []);
+
+  useEffect(() => {
+    client.on("user-published", handleUserJoined);
+    client.on("user-unpublished", handleUserUnpublished);
+    client.on("user-left", handleUserLeft);
+
+    // Ensure previously joined users are visible
+    client.remoteUsers.forEach((user) => {
+      handleUserJoined(user, "video");
+    });
+
+    return () => {
+      client.off("user-published", handleUserJoined);
+      client.off("user-unpublished", handleUserUnpublished);
+      client.off("user-left", handleUserLeft);
+    };
+  }, [client]);
+
+  useEffect(() => {
+    if (localTracks.length > 1) {
+      console.log("Playing Local Video...");
+      setTimeout(() => {
+        localTracks[1].play("local-stream");
+      }, 500);
+    }
+  }, [localTracks]);
+
+  useEffect(() => {
+    Object.values(remoteUsers).forEach((user) => {
+      if (user.videoTrack) {
+        setTimeout(() => {
+          let videoContainer = document.getElementById(`user-${user.uid}`);
+          if (!videoContainer) {
+            videoContainer = document.createElement("div");
+            videoContainer.className = "video-container";
+            videoContainer.id = `user-${user.uid}`;
+            document
+              .getElementById("video-streams")
+              ?.appendChild(videoContainer);
+          }
+          user.videoTrack.play(videoContainer);
+        }, 500);
+      }
+    });
+  }, [remoteUsers]);
+
+  const handleUserJoined = async (user, mediaType) => {
+    console.log(`User ${user.uid} joined`);
+    await client.subscribe(user, mediaType);
+    setRemoteUsers((prevUsers) => ({ ...prevUsers, [user.uid]: user }));
+
+    if (mediaType === "video" && user.videoTrack) {
+      setTimeout(() => {
+        let videoContainer = document.getElementById(`user-${user.uid}`);
+        if (!videoContainer) {
+          videoContainer = document.createElement("div");
+          videoContainer.className = "video-container";
+          videoContainer.id = `user-${user.uid}`;
+          document.getElementById("video-streams")?.appendChild(videoContainer);
+        }
+        user.videoTrack.play(videoContainer);
+      }, 500);
+    }
+  };
+
+  const handleUserUnpublished = (user) => {
+    console.log(`User ${user.uid} unpublished`);
+    document.getElementById(`user-${user.uid}`)?.remove();
+    setRemoteUsers((prevUsers) => {
+      const updatedUsers = { ...prevUsers };
+      delete updatedUsers[user.uid];
+      return updatedUsers;
+    });
+  };
+
+  const handleUserLeft = (user) => {
+    setRemoteUsers((prevUsers) => {
+      const updatedUsers = { ...prevUsers };
+      delete updatedUsers[user.uid];
+      return updatedUsers;
+    });
+    document.getElementById(`user-${user.uid}`)?.remove();
+  };
+
+  const leaveStream = async () => {
+    for (let track of localTracks) {
+      track.stop();
+      track.close();
+    }
+    setLocalTracks([]);
+    setRemoteUsers({});
+    await client.leave();
+    setJoined(false);
+  };
+
+  const playVideo = () => {
+    if (videoRef.current) {
+      socket.emit("video-play", videoRef.current.currentTime);
+      videoRef.current.play();
+    }
+  };
+
+  // Pause video and emit event
+  const pauseVideo = () => {
+    if (videoRef.current) {
+      socket.emit("video-pause", videoRef.current.currentTime);
+      videoRef.current.pause();
+    }
+  };
+
+  const toggleMic = async () => {
+    if (localTracks.length > 0) {
+      await localTracks[0].setEnabled(!micEnabled);
+      setMicEnabled(!micEnabled);
+    }
+  };
+
+  const toggleCamera = async () => {
+    if (localTracks.length > 1) {
+      await localTracks[1].setEnabled(!videoEnabled);
+      setVideoEnabled(!videoEnabled);
+    }
+  };
+
+  return (
+    <div className="bg-black text-white min-h-screen flex flex-col items-center p-4">
+      {/* Video Section */}
+      <div className="w-full rounded-lg p-6 shadow-lg">
+        <video ref={videoRef} className="w-full rounded-lg shadow-lg" controls>
+          <source src="your-video-file.mp4" type="video/mp4" />
+          Your browser does not support the video tag.
+        </video>
+        <div className="mt-4 flex justify-center gap-4">
+          <button
+            onClick={playVideo}
+            className="bg-purple-600 text-white px-6 py-2 rounded-full  hover:bg-purple-700 transition shadow-lg shadow-purple-500/20"
+          >
+            Play
+          </button>
+          <button
+            onClick={pauseVideo}
+            className="bg-purple-600 text-white px-6 py-2 rounded-full  hover:bg-purple-700 transition shadow-lg shadow-purple-500/20"
+          >
+            Pause
+          </button>
+        </div>
+      </div>
+
+      {/* Video Streams */}
+      <div id="stream-wrapper" className="flex flex-col items-center w-full max-w-4xl mt-6">
+        <div id="video-streams" className="flex flex-wrap gap-4 justify-center p-4">
+          <div
+            id="local-stream"
+            className="video-container h-64 bg-black border-2 border-blue-500 rounded-lg flex items-center justify-center"
+          >
+            {/* <p className="text-lg text-gray-300">Local Stream</p> */}
+          </div>
+        </div>
+      </div>
+
+      {/* Controls */}
+      <div id="stream-controls" className="flex flex-wrap justify-center gap-4 mt-6 p-4">
+        <button
+          onClick={leaveStream}
+          className="bg-red-600 text-white px-6 py-2 rounded-full  hover:bg-purple-700 transition shadow-lg shadow-purple-500/20"
+        >
+          Leave Stream
+        </button>
+        <button
+          onClick={toggleMic}
+          className="bg-purple-600 text-white px-6 py-2 rounded-full  hover:bg-purple-700 transition shadow-lg shadow-purple-500/20"
+        >
+          {micEnabled ? "Mute Mic" : "Unmute Mic"}
+        </button>
+        <button
+          onClick={toggleCamera}
+          className="bg-purple-600 text-white px-6 py-2 rounded-full  hover:bg-purple-700 transition shadow-lg shadow-purple-500/20"
+        >
+          {videoEnabled ? "Disable Video" : "Enable Video"}
+        </button>
+      </div>
+    </div>
+  );
+};
+
+export default VideoApp;
