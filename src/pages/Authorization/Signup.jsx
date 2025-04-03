@@ -59,7 +59,7 @@ const SignUp = () => {
 
     // Password validation
     const passwordRegex =
-      /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[@$!%*?&])[A-Za-z\d@$!%*?&]{6,}$/;
+      /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[@$!%*#?&])[A-Za-z\d@$!%*#?&]{6,}$/;
     if (!trimmedPassword || !passwordRegex.test(trimmedPassword)) {
       toast.error(
         "Password must be at least 6 characters, include uppercase, lowercase, a number, and a special character."

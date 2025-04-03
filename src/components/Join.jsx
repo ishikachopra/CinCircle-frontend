@@ -10,10 +10,10 @@ import { useAuthStore } from "../store/authStore";
 import toast from "react-hot-toast";
 
 const APP_ID = "dbb30a915e6841f7b514c34ac1f65caa";
-const TOKEN = "007eJxTYHjcE7lrKcv7TqaHc4zqapzd7J1N3NqOrb3Tv3FVWHPORzcFhpSkJGODREtD01QzCxPDNPMkU0OTZGOTxGTDNDPT5MTEGdWv0xsCGRnk3NJYGBkgEMTnYihPTSoqSXZJzc1nYAAARjgiUQ==";
+const TOKEN = "007eJxTYJgr0vpxwnymmLNcX5jVzoh0NvUd8GYta+zp3pVQ5NiVGK/AkJKUZGyQaGlommpmYWKYZp5kamiSbGySmGyYZmaanJiY7fMuvSGQkcFghTMjIwMEgvgsDEX5+bkMDADtWh45";
 
 function JoinRoom({ onClose, onJoin }) {
-  const [name, setName] = useState("");
+  const [password, setPassword] = useState("");
   const [room, setRoom] = useState("");
 
   const navigate = useNavigate();
@@ -24,7 +24,7 @@ function JoinRoom({ onClose, onJoin }) {
   const setRemoteUsers = useAgoraStore((state) => state.setRemoteUsers);
   const setJoined = useAgoraStore((state) => state.setJoined);
   const joined = useAgoraStore((state) => state.joined);
-  const {isAuthenticated }=useAuthStore();
+  const {isAuthenticated ,user}=useAuthStore();
 
   useEffect(() => {
     client.on("user-published", async (user, mediaType) => {
@@ -53,12 +53,12 @@ function JoinRoom({ onClose, onJoin }) {
 
   const handleJoin = async (e) => {
     e.preventDefault();
-    // if(!isAuthenticated){
-    //   navigate("/login");
-    //   toast.error("You have to login first");
-    //   onClose();
-    //   return;
-    // }
+    if(!isAuthenticated){
+      navigate("/login");
+      toast.error("You have to login first");
+      onClose();
+      return;
+    }
     if (joined) return toast.error("Already in a room!");
 
     try {
@@ -81,9 +81,9 @@ function JoinRoom({ onClose, onJoin }) {
       await client.publish([micTrack, camTrack]);
       setJoined(true);
 
-      if (name && room) {
+      if (password && room) {
         setTimeout(() => {
-          navigate(`/join-chat-room?name=${name}&room=${room}`);
+          navigate(`/join-chat-room?name=${user.name}&room=${room}`);
           onClose();
         }, 1000);
       }
@@ -147,13 +147,13 @@ function JoinRoom({ onClose, onJoin }) {
             {/* Password (Optional) */}
             <div>
               <label className="block text-sm font-medium mb-2">
-                User Name
+                Password
               </label>
               <input
-                type="text"
-                value={name}
-                onChange={(e) => setName(e.target.value)}
-                placeholder="enter your name"
+                type="password"
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                placeholder="enter your password"
                 className="w-full bg-surface-light border border-primary/30 rounded-lg p-3 focus:outline-none focus:ring-2 focus:ring-primary/50"
               />
             </div>
