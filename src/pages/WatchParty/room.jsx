@@ -18,9 +18,8 @@ const Room = () => {
   return (
     <div className="flex mt-2 relative h-screen">
       <div className={`flex-grow ${isChatVisible ? "w-2/3" : "w-full"}`}>
-        <VideoApp room={room} />
+        <VideoApp  />
       </div>
-          {/* Chat Section (Always in DOM but hidden when not visible) */}
           <div className={`w-1/3 flex-grow ${isChatVisible ? "" : "hidden"}`}>
               <ChatApp room={room} onClose={toggleChat} />
           </div>

@@ -1,13 +1,10 @@
 import React, { useState, useEffect, useRef } from "react";
 import useAgoraStore from "../../store/agoraStore";
+// import useSocketStore from "../../store/socketStore";
 import io from "socket.io-client";
 import "./vid.css"
 import { FaMicrophone, FaMicrophoneSlash, FaVideo, FaVideoSlash, FaSignOutAlt } from 'react-icons/fa';
 import { useNavigate } from "react-router-dom";
-
-const APP_ID = "dbb30a915e6841f7b514c34ac1f65caa";
-const TOKEN ="007eJxTYHjcE7lrKcv7TqaHc4zqapzd7J1N3NqOrb3Tv3FVWHPORzcFhpSkJGODREtD01QzCxPDNPMkU0OTZGOTxGTDNDPT5MTEGdWv0xsCGRnk3NJYGBkgEMTnYihPTSoqSXZJzc1nYAAARjgiUQ==";
-const CHANNEL = "webrtcDemo";
 
 const socket = io("http://localhost:8000");
 
@@ -17,15 +14,29 @@ const VideoApp = () => {
   const [videoEnabled, setVideoEnabled] = useState(true);
   const videoRef = useRef(null);
 
-  const client = useAgoraStore((state) => state.client);
-  const localTracks = useAgoraStore((state) => state.localTracks);
-  const setLocalTracks = useAgoraStore((state) => state.setLocalTracks);
-  const setJoined = useAgoraStore((state) => state.setJoined);
+  const {client,localTracks,setLocalTracks,setJoined}=useAgoraStore();
 
+  // const client = useAgoraStore((state) => state.client);
+  // const localTracks = useAgoraStore((state) => state.localTracks);
+  // const setLocalTracks = useAgoraStore((state) => state.setLocalTracks);
+  // const setJoined = useAgoraStore((state) => state.setJoined);
+
+  // const client = useSocketStore((state) => state.client);
+  // const localTracks = useSocketStore((state) => state.localTracks);
+  // const setLocalTracks = useSocketStore((state) => state.setLocalTracks);
+ 
   const navigate = useNavigate();
 
+  // useEffect(() => {
+  //   if (localTracks.length > 1) {
+  //     const camTrack = localTracks[1];
+  //     setTimeout(() => {
+  //       camTrack.play("local-stream");
+  //     }, 500);
+  //   }
+  // }, [localTracks]);
+
   useEffect(() => {
-    // Listen for play event
     socket.on("video-play", (currentTime) => {
       if (videoRef.current) {
         videoRef.current.currentTime = currentTime;
@@ -33,7 +44,6 @@ const VideoApp = () => {
       }
     });
 
-    // Listen for pause event
     socket.on("video-pause", (currentTime) => {
       if (videoRef.current) {
         videoRef.current.currentTime = currentTime;
@@ -51,12 +61,10 @@ const VideoApp = () => {
     const video = videoRef.current;
 
     if (video) {
-      // Emit play event when video is played
       const handlePlay = () => {
         socket.emit("video-play", video.currentTime);
       };
 
-      // Emit pause event when video is paused
       const handlePause = () => {
         socket.emit("video-pause", video.currentTime);
       };
@@ -76,7 +84,6 @@ const VideoApp = () => {
     client.on("user-unpublished", handleUserUnpublished);
     client.on("user-left", handleUserLeft);
 
-    // Ensure previously joined users are visible
     client.remoteUsers.forEach((user) => {
       handleUserJoined(user, "video");
     });
@@ -182,7 +189,7 @@ const VideoApp = () => {
 
   return (
     <div className="bg-black text-white min-h-screen flex flex-col items-center">
-      {/* Video Section */}
+
       <div className="w-full rounded-lg p-2 shadow-lg ">
         <video ref={videoRef} className="w-full rounded-lg shadow-lg flex flex-col justify-start items-start" controls>
           <source src="your-video-file.mp4" type="video/mp4" />
@@ -190,7 +197,6 @@ const VideoApp = () => {
         </video>
       </div>
 
-      {/* Video Streams */}
       <div id="stream-wrapper" className="flex flex-col items-center w-full max-w-4xl ">
         <div id="video-streams" className="flex flex-wrap gap-4 justify-center p-4">
           <div
@@ -202,7 +208,6 @@ const VideoApp = () => {
         </div>
       </div>
 
-      {/* Controls */}
       <div id="stream-controls" className="flex flex-wrap justify-center gap-4 mt-6 p-4">
         <button
           onClick={leaveStream}
