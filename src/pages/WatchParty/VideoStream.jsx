@@ -16,11 +16,6 @@ const VideoApp = () => {
 
   const {client,localTracks,setLocalTracks,setJoined}=useAgoraStore();
 
-  // const client = useAgoraStore((state) => state.client);
-  // const localTracks = useAgoraStore((state) => state.localTracks);
-  // const setLocalTracks = useAgoraStore((state) => state.setLocalTracks);
-  // const setJoined = useAgoraStore((state) => state.setJoined);
-
   // const client = useSocketStore((state) => state.client);
   // const localTracks = useSocketStore((state) => state.localTracks);
   // const setLocalTracks = useSocketStore((state) => state.setLocalTracks);
