@@ -1,0 +1,56 @@
+import { create } from "zustand";
+import { useAuthStore } from "./authStore";
+import axios from "axios";
+
+const API_URL =
+    import.meta.env.MODE === "development"
+        ? "http://localhost:8000/api/room"
+        : "/api/room";
+
+axios.defaults.withCredentials = true;
+
+export const useRoomStore = create((set) => ({
+    channelName: null,
+    token: null,
+    isLoading: false,
+
+    createRoom: async (channelName, password) => {
+        set({ isLoading: true });
+        const {user} = useAuthStore.getState();
+        try {
+            const response = await axios.post(`${API_URL}/create-room`, {
+                channelName,
+                createdBy: user._id,
+                password,
+            });
+            const { room } = response.data; 
+            set({
+                isLoading: false,
+                channelName: room.channelName,
+                token: room.token
+            });
+            return response.data;
+        } catch (error) {
+            console.error("Create Room Error:", error.response?.data || error.message);
+            set({ isLoading: false });
+            throw error;
+        }
+    },
+
+    joinRoom: async (channelName, password) => {
+        set({ isLoading: true });
+
+        try {
+            const response = await axios.post(`${API_URL}/join-room`, {
+                channelName,
+                password,
+            });
+            set({ isLoading: false });
+            return response.data;
+        } catch (error) {
+            console.error("Join Room Error:", error.response?.data || error.message);
+            set({ isLoading: false });
+            throw error;
+        }
+    },
+}));
