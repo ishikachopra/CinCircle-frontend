@@ -12,6 +12,7 @@ axios.defaults.withCredentials = true;
 export const useRoomStore = create((set) => ({
     channelName: null,
     token: null,
+    uid:null,
     isLoading: false,
 
     createRoom: async (channelName, password) => {
@@ -27,7 +28,8 @@ export const useRoomStore = create((set) => ({
             set({
                 isLoading: false,
                 channelName: room.channelName,
-                token: room.token
+                token: room.token,
+                uid:room.uid
             });
             return response.data;
         } catch (error) {
@@ -39,13 +41,22 @@ export const useRoomStore = create((set) => ({
 
     joinRoom: async (channelName, password) => {
         set({ isLoading: true });
-
+    
         try {
             const response = await axios.post(`${API_URL}/join-room`, {
                 channelName,
                 password,
             });
-            set({ isLoading: false });
+    
+            const { room } = response.data;
+    
+            set({
+                isLoading: false,
+                channelName: room.channelName,
+                token: room.token,
+                uid: room.uid,
+            });
+    
             return response.data;
         } catch (error) {
             console.error("Join Room Error:", error.response?.data || error.message);
@@ -53,4 +64,5 @@ export const useRoomStore = create((set) => ({
             throw error;
         }
     },
+    
 }));

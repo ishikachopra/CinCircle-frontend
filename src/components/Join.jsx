@@ -7,24 +7,27 @@ import { useNavigate } from "react-router-dom";
 import AgoraRTC from "agora-rtc-sdk-ng";
 import useAgoraStore from "../store/agoraStore";
 import { useAuthStore } from "../store/authStore";
+import { useRoomStore } from "../store/roomStore";
 import toast from "react-hot-toast";
 
-const APP_ID=import.meta.env.VITE_APP_ID;
-const TOKEN = import.meta.env.VITE_TOKEN;
+const APP_ID = import.meta.env.VITE_APP_ID;
 
-function JoinRoom({ onClose}) {
+function JoinRoom({ onClose }) {
   const [password, setPassword] = useState("");
   const [room, setRoom] = useState("");
 
   const navigate = useNavigate();
 
-  const client = useAgoraStore((state) => state.client);
-  const localTracks = useAgoraStore((state) => state.localTracks);
-  const setLocalTracks = useAgoraStore((state) => state.setLocalTracks);
-  const setRemoteUsers = useAgoraStore((state) => state.setRemoteUsers);
-  const setJoined = useAgoraStore((state) => state.setJoined);
-  const joined = useAgoraStore((state) => state.joined);
-  const {isAuthenticated ,user}=useAuthStore();
+  const {
+    client,
+    localTracks,
+    setLocalTracks,
+    setRemoteUsers,
+    setJoined,
+    joined,
+  } = useAgoraStore();
+  const { channelName, token, uid, joinRoom } = useRoomStore();
+  const { isAuthenticated, user } = useAuthStore();
 
   useEffect(() => {
     client.on("user-published", async (user, mediaType) => {
@@ -53,7 +56,7 @@ function JoinRoom({ onClose}) {
 
   const handleJoin = async (e) => {
     e.preventDefault();
-    if(!isAuthenticated){
+    if (!isAuthenticated) {
       navigate("/login");
       toast.error("You have to login first");
       onClose();
@@ -62,37 +65,87 @@ function JoinRoom({ onClose}) {
     if (joined) return toast.error("Already in a room!");
 
     try {
+      // 🔹 1. Get token and channel from store
+      const data = await joinRoom(room, password);
+      const { token, channelName, uid } = data.room;
 
-      console.log('a');
-      await client.join(APP_ID, room, TOKEN, null);
-      console.log('c');
+      // 🔹 2. Join Agora with the new token + channel
+      await client.join(APP_ID, channelName, token, uid || null);
 
+      // 🔹 3. Setup local tracks
       localTracks.forEach((track) => {
         track.stop();
         track.close();
       });
-      console.log('b');
-      const [micTrack, camTrack] = await AgoraRTC.createMicrophoneAndCameraTracks();
+
+      const [micTrack, camTrack] =
+        await AgoraRTC.createMicrophoneAndCameraTracks();
       setLocalTracks([micTrack, camTrack]);
 
       setTimeout(() => {
-        camTrack.play("local-stream"); 
+        camTrack.play("local-stream");
       }, 500);
-      
+
       await client.publish([micTrack, camTrack]);
       setJoined(true);
-      
-      if (password && room) {
-        setTimeout(() => {
-          navigate(`/join-chat-room?name=${user.name}&room=${room}`);
-          onClose();
-        }, 1000);
-      }
+
+      // 🔹 4. Navigate after short delay
+      setTimeout(() => {
+        navigate(`/join-chat-room?name=${user.name}&room=${channelName}`);
+        onClose();
+      }, 1000);
     } catch (error) {
-      console.error("Error joining stream:", error);
-      alert("Failed to join the room. Please check the room ID and try again.");
+      console.error("Join Room Error:", error);
+      toast.error(
+        error.response?.data?.message ||
+          error.message ||
+          "Failed to join the room. Please try again."
+      );
     }
   };
+
+  // const handleJoin = async (e) => {
+  //   e.preventDefault();
+  //   if(!isAuthenticated){
+  //     navigate("/login");
+  //     toast.error("You have to login first");
+  //     onClose();
+  //     return;
+  //   }
+  //   if (joined) return toast.error("Already in a room!");
+
+  //   try {
+
+  //     console.log('a');
+  //     await client.join(APP_ID, room, TOKEN, null);
+  //     console.log('c');
+
+  //     localTracks.forEach((track) => {
+  //       track.stop();
+  //       track.close();
+  //     });
+  //     console.log('b');
+  //     const [micTrack, camTrack] = await AgoraRTC.createMicrophoneAndCameraTracks();
+  //     setLocalTracks([micTrack, camTrack]);
+
+  //     setTimeout(() => {
+  //       camTrack.play("local-stream");
+  //     }, 500);
+
+  //     await client.publish([micTrack, camTrack]);
+  //     setJoined(true);
+
+  //     if (password && room) {
+  //       setTimeout(() => {
+  //         navigate(`/join-chat-room?name=${user.name}&room=${room}`);
+  //         onClose();
+  //       }, 1000);
+  //     }
+  //   } catch (error) {
+  //     console.error("Error joining stream:", error);
+  //     alert("Failed to join the room. Please check the room ID and try again.");
+  //   }
+  // };
 
   useEffect(() => {
     AOS.init({ duration: 1000, once: true });
@@ -133,9 +186,7 @@ function JoinRoom({ onClose}) {
           <div className="p-6 space-y-6">
             {/* Room ID */}
             <div>
-              <label className="block text-sm font-medium mb-2">
-                Room ID
-              </label>
+              <label className="block text-sm font-medium mb-2">Room ID</label>
               <input
                 type="text"
                 value={room}
@@ -147,9 +198,7 @@ function JoinRoom({ onClose}) {
 
             {/* Password (Optional) */}
             <div>
-              <label className="block text-sm font-medium mb-2">
-                Password
-              </label>
+              <label className="block text-sm font-medium mb-2">Password</label>
               <input
                 type="password"
                 value={password}
@@ -190,11 +239,6 @@ function JoinRoom({ onClose}) {
 }
 
 export default JoinRoom;
-
-
-
-
-
 
 // import React, { useEffect, useState } from "react";
 // import { motion } from "framer-motion";
@@ -253,7 +297,6 @@ export default JoinRoom;
 //     }, 100);
 //   };
 
-
 //   useEffect(() => {
 //     AOS.init({ duration: 1000, once: true });
 //   }, []);
@@ -300,13 +343,12 @@ export default JoinRoom;
 //                 value={roomId}
 //                 onChange={(e) => {
 //                   setRoomId(e.target.value);
-//                   console.log("Updating Room ID:", e.target.value); 
+//                   console.log("Updating Room ID:", e.target.value);
 //                 }}
 //                 placeholder="Enter room ID or paste invite link"
 //                 className="w-full bg-surface-light border border-primary/30 rounded-lg p-3 focus:outline-none focus:ring-2 focus:ring-primary/50"
 //               />
 //             </div>
-
 
 //             <div>
 //               <label className="block text-sm font-medium mb-2">
@@ -325,7 +367,6 @@ export default JoinRoom;
 //               <p>Need an invite link? Ask your friend to share it with you!</p>
 //             </div>
 //           </div>
-
 
 //           <div className="border-t border-surface-light p-6">
 //             <div className="flex gap-4">
