@@ -19,11 +19,13 @@ export const useRoomStore = create((set) => ({
         set({ isLoading: true });
         const {user} = useAuthStore.getState();
         try {
+            console.log('a');
             const response = await axios.post(`${API_URL}/create-room`, {
                 channelName,
                 createdBy: user._id,
                 password,
             });
+            console.log('b');
             const { room } = response.data; 
             set({
                 isLoading: false,

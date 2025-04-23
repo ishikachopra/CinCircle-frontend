@@ -20,7 +20,7 @@ function CreateRoom({ onClose }) {
 
   const { createRoom } = useRoomStore();
   const { client, localTracks, setLocalTracks, setJoined } = useAgoraStore();
-  const { user } = useAuthStore();
+  const { user ,isAuthenticated} = useAuthStore();
   const navigate = useNavigate();
 
   useEffect(() => {
@@ -28,9 +28,16 @@ function CreateRoom({ onClose }) {
   }, []);
 
   const handleCreateRoom = async () => {
+    if (!isAuthenticated) {
+      navigate("/login");
+      toast.error("You have to login first");
+      onClose();
+      return;
+    }
     if (!roomName.trim()) return toast.error("Please enter a room name");
 
     try {
+      
       const res = await createRoom(roomName, isPrivate ? password : "0000");
       const { channelName } = res.room;
       const { token, uid } = res;

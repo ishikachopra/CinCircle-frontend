@@ -3,7 +3,7 @@ import { NavLink, useNavigate } from "react-router-dom";
 import { motion, AnimatePresence } from "framer-motion";
 import { Film } from "lucide-react";
 import { useAuthStore } from "../store/authStore";
-import JoinRoom from "./Join";
+import JoinRoom from "../pages/Join";
 import { FaUserCircle } from "react-icons/fa";
 
 const Navbar = () => {
