@@ -1,6 +1,7 @@
 
 import { motion, useInView } from "framer-motion";
 import { useRef } from "react";
+import { FaCheck, FaCrown, FaRocket, FaUser } from "react-icons/fa";
 
 const Card = ({ children, highlight, delay, isCenter, isUltimate }) => {
   const ref = useRef(null);
@@ -35,6 +36,36 @@ const Button = ({ children }) => (
     {children}
   </motion.button>
 );
+
+const containerVariants = {
+  hidden: { opacity: 0 },
+  visible: {
+    opacity: 1,
+    transition: {
+      staggerChildren: 0.2,
+      delayChildren: 0.1
+    }
+  }
+};
+
+const FeatureItem = ({ text, delay, isUltimate }) => {
+  return (
+    <motion.li 
+      initial={{ opacity: 0, x: -20 }}
+      animate={{ opacity: 1, x: 0 }}
+      transition={{ delay, duration: 0.4 }}
+      className="flex items-center gap-3 text-sm lg:text-base mb-2"
+    >
+      <motion.div 
+        className={`rounded-full p-1 ${isUltimate ? "bg-yellow-500" : "bg-purple-600"}`}
+        whileHover={{ scale: 1.2, rotate: 10 }}
+      >
+        <FaCheck className="text-xs" />
+      </motion.div>
+      {text}
+    </motion.li>
+  );
+};
 
 const subscriptions = [
   {
@@ -79,35 +110,72 @@ export default function Subscription() {
       </motion.div>
 
       {/* Subscription Cards */}
-      <div className="relative flex flex-col md:flex-row gap-10 m-10 items-center justify-center">
-        {subscriptions.map((sub, index) => (
-          <Card
-            key={index}
-            highlight={sub.highlight}
-            delay={index * 0.2}
-            isCenter={sub.title === "Ultimate"}
-            isUltimate={sub.isUltimate} // Apply golden background to Ultimate
-          >
-            <div className="flex flex-col items-center">
-              <h2 className="text-xl lg:text-3xl font-bold">{sub.title}</h2>
-              <p
-                className={`text-md lg:text-xl font-semibold my-2  text-purple-300
-                  `}
-              >
-                {sub.price}
-              </p>
-              <ul className={`mb-6 space-y-2 text-gray-200`}>
-                {sub.features.map((feature, i) => (
-                  <li key={i} className="flex items-center gap-2 text-sm lg:text-base">
-                    ✅ {feature}
-                  </li>
-                ))}
-              </ul>
-              <Button className="text-sm lg:text-base">Subscribe</Button>
-            </div>
-          </Card>
-        ))}
-      </div>
+      <motion.div 
+              variants={containerVariants}
+              initial="hidden"
+              animate={isSectionInView ? "visible" : "hidden"}
+              className="relative flex flex-col md:flex-row gap-6 lg:gap-10 items-center justify-center z-10"
+            >
+              {subscriptions.map((sub, index) => (
+                <Card
+                  key={index}
+                  highlight={sub.highlight}
+                  delay={index * 0.2}
+                  isCenter={sub.title === "Ultimate"}
+                  isUltimate={sub.isUltimate}
+                >
+                  <div className="flex flex-col items-center h-full justify-between">
+                    <div className="text-center">
+                      <motion.div
+                        initial={{ scale: 0, rotate: -10 }}
+                        animate={{ scale: 1, rotate: 0 }}
+                        transition={{ delay: index * 0.2 + 0.3, duration: 0.5, type: "spring" }}
+                        className={`mb-4 text-4xl ${sub.isUltimate ? "text-yellow-400" : "text-purple-400"}`}
+                      >
+                        {sub.icon}
+                      </motion.div>
+                      
+                      <motion.h2 
+                        initial={{ opacity: 0 }}
+                        animate={{ opacity: 1 }}
+                        transition={{ delay: index * 0.2 + 0.4, duration: 0.5 }}
+                        className="text-2xl lg:text-3xl font-bold mb-1"
+                      >
+                        {sub.title}
+                      </motion.h2>
+                      
+                      <motion.p
+                        initial={{ opacity: 0, y: 20 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        transition={{ delay: index * 0.2 + 0.5, duration: 0.5 }}
+                        className={`text-xl lg:text-2xl font-bold my-3 ${
+                          sub.isUltimate ? "text-yellow-400" : "text-purple-300"
+                        }`}
+                      >
+                        {sub.price}
+                      </motion.p>
+                    </div>
+                    
+                    <div className="my-8 w-full">
+                      <ul className="space-y-1">
+                        {sub.features.map((feature, i) => (
+                          <FeatureItem 
+                            key={i} 
+                            text={feature} 
+                            delay={index * 0.2 + 0.6 + (i * 0.1)} 
+                            isUltimate={sub.isUltimate}
+                          />
+                        ))}
+                      </ul>
+                    </div>
+                    
+                    <Button isUltimate={sub.isUltimate}>
+                      {sub.title === "Basic" ? "Get Started" : "Subscribe Now"}
+                    </Button>
+                  </div>
+                </Card>
+              ))}
+            </motion.div>
     </div>
   );
 }
