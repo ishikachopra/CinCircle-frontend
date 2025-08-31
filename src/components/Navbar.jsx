@@ -66,7 +66,7 @@ const Navbar = () => {
             href="#"
             className="text-gray-300 transition"
           >
-            Pricing
+            <NavLink to="/movie-upload-form">Upload</NavLink>
           </motion.a>
         </div>
         {user ? (
