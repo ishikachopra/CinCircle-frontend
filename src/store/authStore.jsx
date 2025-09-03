@@ -140,7 +140,7 @@ export const useAuthStore = create(persist((set) => ({
         isCheckingAuth: false,
       });
     } catch (error) {
-      set({ error: null, isCheckingAuth: false, isAuthenticated: false });
+      set({ error: error, isCheckingAuth: false, isAuthenticated: false });
     }
   },
   forgotPassword: async (email) => {

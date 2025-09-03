@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from "react";
+import { useState, useEffect } from "react";
 import { motion } from "framer-motion";
 import AOS from "aos";
 import "aos/dist/aos.css";
@@ -16,7 +16,7 @@ function CreateRoom({ onClose }) {
   const [roomName, setRoomName] = useState("");
   const [isPrivate, setIsPrivate] = useState(true);
   const [password, setPassword] = useState("");
-  const [copied, setCopied] = useState(false);
+  // const [copied, setCopied] = useState(false);
 
   const { createRoom } = useRoomStore();
   const { client, localTracks, setLocalTracks, setJoined } = useAgoraStore();
