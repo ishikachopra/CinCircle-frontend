@@ -38,8 +38,8 @@ function CreateRoom({ onClose }) {
       return;
     }
     if (!roomName.trim()) return toast.error("Please enter a room name");
-    if (!password.trim()) return toast.error("Please enter a Password");
-    
+    if (isPrivate && !password.trim()) return toast.error("Please enter a Password");
+
     try {
       
       const res = await createRoom(roomName, isPrivate ? password : "0000", selectedMovie.id);
