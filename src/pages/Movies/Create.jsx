@@ -9,6 +9,7 @@ import { useAuthStore } from "../../store/authStore";
 import AgoraRTC from "agora-rtc-sdk-ng";
 import toast from "react-hot-toast";
 import { useNavigate } from "react-router-dom";
+import { useMovieStore } from "../../store/movieStore";
 
 const APP_ID = import.meta.env.VITE_APP_ID;
 
@@ -21,6 +22,7 @@ function CreateRoom({ onClose }) {
   const { createRoom } = useRoomStore();
   const { client, localTracks, setLocalTracks, setJoined } = useAgoraStore();
   const { user ,isAuthenticated} = useAuthStore();
+  const {selectedMovie} = useMovieStore();
   const navigate = useNavigate();
 
   useEffect(() => {
@@ -28,6 +30,7 @@ function CreateRoom({ onClose }) {
   }, []);
 
   const handleCreateRoom = async () => {
+    console.log("SelectedMovie : ",selectedMovie._id);
     if (!isAuthenticated) {
       navigate("/login");
       toast.error("You have to login first");
@@ -35,10 +38,11 @@ function CreateRoom({ onClose }) {
       return;
     }
     if (!roomName.trim()) return toast.error("Please enter a room name");
-
+    if (!password.trim()) return toast.error("Please enter a Password");
+    
     try {
       
-      const res = await createRoom(roomName, isPrivate ? password : "0000");
+      const res = await createRoom(roomName, isPrivate ? password : "0000", selectedMovie.id);
       const { channelName } = res.room;
       const { token, uid } = res;
 

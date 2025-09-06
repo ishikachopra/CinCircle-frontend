@@ -6,10 +6,10 @@ import {
   FaPlay,
   FaPlus,
 } from "react-icons/fa";
-// import { movies } from "../../constants";
 import { useMovieStore } from "../../store/movieStore";
 import CreateRoom from "./Create";
 
+// eslint-disable-next-line react/prop-types
 const Button = ({ variant, children, className, ...props }) => {
   const baseStyle =
     "px-4 py-2 rounded-lg text-lg font-semibold transition duration-300";
@@ -29,50 +29,37 @@ const Button = ({ variant, children, className, ...props }) => {
   );
 };
 
-const MovieCard = ({ movie, isSelected, onSelect, size = "normal" }) => {
-    const cardSizes = {
-        small: "w-32 h-48",
-        normal: "w-40 h-60",
-        large: "w-48 h-72"
-    };
+// eslint-disable-next-line react/prop-types
+const MovieCard = ({ movie, setIsCreateModalOpen }) => {
 
     return (
         <motion.div
-            className={`${cardSizes[size]} cursor-pointer relative group`}
+            className={`w-48 h-72 md:w-40 md:h-56 cursor-pointer relative group`}
             whileHover={{ scale: 1.05, y: -5 }}
             whileTap={{ scale: 0.98 }}
-            onMouseEnter={onSelect}
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.3 }}
+            onClick={() => {
+                      useMovieStore.getState().setSelectedMovie(movie); // save selected movie in store
+                      setIsCreateModalOpen(true); // open modal
+                    }}
         >
-            <div className={`relative w-full h-full rounded-xl overflow-hidden shadow-lg ${
-                isSelected ? "ring-4 ring-purple-500 ring-opacity-75" : ""
-            }`}>
+            <div className={`relative w-full h-full rounded-xl overflow-hidden shadow-lg }`}>
                 <img 
                     src={movie.thumbnail} 
                     alt={movie.title}
                     className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-110"
+                    
                 />
                 <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300">
                     <div className="absolute bottom-4 left-4 right-4">
                         <h4 className="text-white font-bold text-sm mb-1">{movie.title}</h4>
                         <div className="flex items-center space-x-2 text-xs text-gray-300">
-                            {/* <Star className="w-3 h-3 fill-yellow-400 text-yellow-400" /> */}
-                            {/* <span>{movie.rating}</span> */}
-                            <button>Watch now</button>
-                            {/* <span>{movie.year}</span> */}
+                            <button >Watch now</button>
                         </div>
                     </div>
                 </div>
-                {/* {isSelected && (
-                    <motion.div
-                        className="absolute inset-0 bg-purple-500/20"
-                        initial={{ opacity: 0 }}
-                        animate={{ opacity: 1 }}
-                        transition={{ duration: 0.2 }}
-                    />
-                )} */}
             </div>
         </motion.div>
     );
@@ -80,7 +67,7 @@ const MovieCard = ({ movie, isSelected, onSelect, size = "normal" }) => {
 
 
 export default function CineCircleLandingPage() {
-  const { movies, fetchMovies, loading, error } = useMovieStore();
+  const { movies, fetchMovies, loading, error , setSelectedMovie} = useMovieStore();
   const [currentMovieIndex, setCurrentMovieIndex] = useState(0);
   const [startIndex] = useState(0);
   const [isCreateModalOpen, setIsCreateModalOpen] = useState(false);
@@ -118,8 +105,6 @@ export default function CineCircleLandingPage() {
   );
 }
 
-
-
   const moviesPerPage = {
     sm: 3,
     md: 4,
@@ -150,7 +135,8 @@ export default function CineCircleLandingPage() {
   // };
 
   return (
-    <div className="bg-black text-white h-[80vh] md:h-screen relative mt-16 lg:mt-0">
+   
+    <div className="relative">
       {/* Hero Section */}
       <div className="relative w-full">
         <motion.div
@@ -212,7 +198,10 @@ export default function CineCircleLandingPage() {
               >
                 <Button
                   variant="default"
-                  onClick={() => setIsCreateModalOpen(true)}
+                  onClick={() => {
+                    useMovieStore.getState().setSelectedMovie(movies[currentMovieIndex]); // save selected movie in store
+                    setIsCreateModalOpen(true); // open modal
+                  }}
                   icon={<FaPlay />}
                   className="text-base md:text-lg"
                 >
@@ -246,7 +235,7 @@ export default function CineCircleLandingPage() {
                                 </button> */}
                 <div className="flex space-x-8 ">
                   <motion.div
-                    className="flex gap-3 lg:gap-8 justify-center transition-transform "
+                    className="flex gap-5 lg:gap-8 justify-center transition-transform "
                     style={{
                       transform: `translateX(-${startIndex * 300}px)`,
                       transition:
@@ -273,7 +262,7 @@ export default function CineCircleLandingPage() {
                         <img
                           src={movie.thumbnail}
                           alt={movie.title}
-                          className="w-full h-full rounded-lg shadow-lg aspect-[12/9]"
+                          className="w-full h-full rounded-lg shadow-lg lg:aspect-[3/2] md:aspect-[7/5] aspect-[6/5]"
                         />
                       </motion.div>
                     ))}
@@ -289,58 +278,6 @@ export default function CineCircleLandingPage() {
       </div>
 
 
-      {/* Full Movie Library Section (always visible) */}
-      {/* <div className="bg-black pt-6 pb-16 relative z-10">
-        <div className="container mx-auto px-4 md:px-8">
-          <div className="flex justify-between items-center mb-6">
-            <h2 className="text-2xl md:text-3xl font-bold">
-              Full Movie Library
-            </h2>
-          </div>
-
-          <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-4 md:gap-6">
-            {movies.map((movie, index) => (
-              <motion.div
-                key={`full-${index}`}
-                className="relative cursor-pointer overflow-hidden rounded-lg bg-gray-900"
-                whileHover={{
-                  scale: 1.05,
-                  y: -5,
-                  transition: { duration: 0.2 },
-                }}
-                onClick={() => setCurrentMovieIndex(index)}
-              >
-                <div className="aspect-[2/3] relative">
-                  <img
-                    src={movie.thumbnail}
-                    alt={movie.title}
-                    className="w-full h-full object-cover rounded-lg"
-                  />
-                  <div className="absolute inset-0 bg-gradient-to-t from-black to-transparent opacity-80 hover:opacity-50 transition-opacity">
-                    <div className="absolute bottom-0 left-0 right-0 p-3">
-                      <p className="text-white text-sm font-medium line-clamp-2">
-                        {movie.title}
-                      </p>
-                      <p className="text-white text-sm font-medium line-clamp-2">
-                        {movie.genre}
-                      </p>
-                      <div className="flex items-center mt-1">
-                        <span className="text-yellow-500 text-xs">★★★★☆</span>
-                        <span className="text-gray-400 text-xs ml-2">2023</span>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-                {index === currentMovieIndex && (
-                  <div className="absolute top-2 right-2 bg-purple-600 rounded-full p-1">
-                    <FaPlay className="w-2 h-2" />
-                  </div>
-                )}
-              </motion.div>
-            ))}
-          </div> 
-        </div>
-      </div> */}
 
       <div className="relative py-16 bg-gradient-to-b from-black to-gray-900">
                 <div className="container mx-auto px-4 sm:px-8 lg:px-16">
@@ -436,7 +373,50 @@ export default function CineCircleLandingPage() {
 
                     {/* Movies Grid */}
                               <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-4 md:gap-6">
-            {/* {movies.map((movie, index) => (
+             {filteredMovies.map((movie) => (
+              <MovieCard
+                                    key={movie.id}
+                                    movie={movie}
+                                     setIsCreateModalOpen={setIsCreateModalOpen}
+                                />
+             )
+            )}
+          </div> 
+
+                    {filteredMovies.length === 0 && (
+                        <motion.div
+                            className="text-center py-16"
+                            initial={{ opacity: 0 }}
+                            whileInView={{ opacity: 1 }}
+                            transition={{ duration: 0.6 }}
+                            viewport={{ once: true }}
+                        >
+                            <div className="text-6xl mb-4">🎬</div>
+                            <h3 className="text-2xl font-bold mb-2">No movies found</h3>
+                            <p className="text-gray-400">Try adjusting your search or filter criteria</p>
+                        </motion.div>
+                    )}
+                </div>
+            </div>
+
+    </div>
+   
+  );
+}
+
+
+
+      {/* Full Movie Library Section (always visible) */}
+      {/* <div className="bg-black pt-6 pb-16 relative z-10">
+        <div className="container mx-auto px-4 md:px-8">
+          <div className="flex justify-between items-center mb-6">
+            <h2 className="text-2xl md:text-3xl font-bold">
+              Full Movie Library
+            </h2>
+          </div>
+
+          <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-4 md:gap-6">
+            {movies.map((movie, index) => (
               <motion.div
                 key={`full-${index}`}
                 className="relative cursor-pointer overflow-hidden rounded-lg bg-gray-900"
@@ -474,36 +454,7 @@ export default function CineCircleLandingPage() {
                   </div>
                 )}
               </motion.div>
-            ))} */}
-
-             {filteredMovies.map((movie) => (
-              <MovieCard
-                                    key={movie.id}
-                                    movie={movie}
-                                    isSelected={false}
-                                    onSelect={() => {}}
-                                    size="normal"
-                                />
-             )
-            )}
+            ))}
           </div> 
-
-                    {filteredMovies.length === 0 && (
-                        <motion.div
-                            className="text-center py-16"
-                            initial={{ opacity: 0 }}
-                            whileInView={{ opacity: 1 }}
-                            transition={{ duration: 0.6 }}
-                            viewport={{ once: true }}
-                        >
-                            <div className="text-6xl mb-4">🎬</div>
-                            <h3 className="text-2xl font-bold mb-2">No movies found</h3>
-                            <p className="text-gray-400">Try adjusting your search or filter criteria</p>
-                        </motion.div>
-                    )}
-                </div>
-            </div>
-
-    </div>
-  );
-}
+        </div>
+      </div> */}

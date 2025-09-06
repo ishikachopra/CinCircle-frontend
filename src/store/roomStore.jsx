@@ -15,12 +15,12 @@ export const useRoomStore = create((set) => ({
     uid:null,
     isLoading: false,
 
-    createRoom: async (channelName, password) => {
+    createRoom: async (channelName, password , movieId) => {
         set({ isLoading: true });
         const {user} = useAuthStore.getState();
         try {
             console.log('a');
-            const response = await axios.post(`${API_URL}/create-room`, {
+            const response = await axios.post(`${API_URL}/create-room/${movieId}`, {
                 channelName,
                 createdBy: user._id,
                 password,

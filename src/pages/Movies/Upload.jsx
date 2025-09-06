@@ -2,9 +2,10 @@ import { useState } from "react";
 import { motion } from "framer-motion";
 import { Loader, Upload } from "lucide-react";
 import toast from "react-hot-toast";
-import axios from "axios";
+import { useMovieStore } from "../../store/movieStore";
 
 const MovieUploadForm = () => {
+  const { MovieUpload , isLoading }=useMovieStore();
   const [formData, setFormData] = useState({
     title: "",
     description: "",
@@ -14,8 +15,6 @@ const MovieUploadForm = () => {
     trailerUrl: "",
     movieUrl: null,
   });
-
-  const [loading, setLoading] = useState(false);
 
   const handleChange = (e) => {
     const { name, value } = e.target;
@@ -31,46 +30,35 @@ const MovieUploadForm = () => {
   };
 
   const handleSubmit = async (e) => {
-    e.preventDefault();
-    setLoading(true);
+  e.preventDefault();
 
-    const data = new FormData();
-    data.append("title", formData.title);
-    data.append("description", formData.description);
-    data.append("genre", formData.genre);
-    data.append("duration", formData.duration);
-    data.append("trailerUrl", formData.trailerUrl);
-    data.append("thumbnail", formData.thumbnail);
-    data.append("movieUrl", formData.movieUrl);
+  try {
+    await MovieUpload(
+      formData.title,
+      formData.description,
+      formData.genre,
+      formData.duration,
+      formData.trailerUrl,
+      formData.thumbnail,
+      formData.movieUrl
+    );
 
-    try {
-      const response = await axios.post(
-        "http://localhost:8000/api/movies/upload",
-        data,
-        {
-          headers: { "Content-Type": "multipart/form-data" },
-        }
-      );
+    toast.success("Movie uploaded successfully!");
+    setFormData({
+      title: "",
+      description: "",
+      genre: "",
+      duration: "",
+      thumbnail: null,
+      trailerUrl: "",
+      movieUrl: null,
+    });
+  } catch (error) {
+    console.error("Upload failed:", error);
+    toast.error("Upload failed. Please try again.");
+  } 
+};
 
-      console.log("Server Response:", response.data);
-
-      toast.success("Movie uploaded successfully!");
-      setFormData({
-        title: "",
-        description: "",
-        genre: "",
-        duration: "",
-        thumbnail: null,
-        trailerUrl: "",
-        movieUrl: null,
-      });
-    } catch (error) {
-      console.error("Upload failed:", error);
-      toast.error(error.response?.data?.error || "Upload failed. Please try again.");
-    } finally {
-      setLoading(false);
-    }
-  };
 
   return (
     <div className="flex items-center justify-center min-h-screen bg-gradient-to-b from-gray-900 via-purple-900 to-violet-900 text-white">
@@ -202,14 +190,14 @@ const MovieUploadForm = () => {
               whileTap={{ scale: 0.98 }}
               className="w-full py-3 px-4 bg-purple-500  text-white font-bold rounded-lg shadow-lg hover:bg-purple-600 focus:outline-none transition duration-200"
               type="submit"
-              disabled={loading}
+              disabled={isLoading}
             >
-              {loading ? (
+              {isLoading ? (
                 <Loader className="size-6 animate-spin mx-auto" />
               ) : (
                 <Upload className="inline-block mr-2" />
               )}
-              {loading ? "Uploading..." : "Upload Movie"}
+              {isLoading ? "Uploading..." : "Upload Movie"}
             </motion.button>
           </form>
         </div>

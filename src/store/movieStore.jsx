@@ -12,33 +12,85 @@ axios.defaults.withCredentials = true;
 export const useMovieStore = create(
   persist(
     (set) => ({
+      isLoading: false,
       movies: [],        
       selectedMovie: {}, 
-      loading: false,
+      setSelectedMovie: (movie) => set({ selectedMovie: movie }),
       error: null,
 
       // Fetch all movies
       fetchMovies: async () => {
-        set({ loading: true, error: null });
+        set({ isLoading: true, error: null });
         try {
             console.log("fetching movies");
           const res = await axios.get(`${API_URL}`);
-          set({ movies: res.data, loading: false });
+          set({ movies: res.data, isLoading: false });
         } catch (err) {
-          set({ error: err.message, loading: false });
+          set({ error: err.message, isLoading: false });
         }
       },
 
+      deleteMovieById: async (id) => {
+  set({ isLoading: true, error: null });
+  try {
+    const res = await axios.delete(`${API_URL}/${id}`);
+
+    // Update local state after deletion
+    set((state) => ({
+      movies: state.movies.filter((movie) => movie._id !== id),
+      isLoading: false,
+    }));
+
+    console.log("Deleted:", res.data.message);
+    return res.data;
+  } catch (err) {
+    set({ error: err.message, isLoading: false });
+    throw err; // so UI can catch
+  }
+},
+
+
       // Fetch movie by ID
       fetchMovieById: async (id) => {
-        set({ loading: true, error: null });
+        set({ isLoading: true, error: null });
         try {
           const res = await axios.get(`${API_URL}/${id}`);
-          set({ selectedMovie: res.data, loading: false });
+          set({ selectedMovie: res.data, isLoading: false });
         } catch (err) {
-          set({ error: err.message, loading: false });
+          set({ error: err.message, isLoading: false });
         }
       },
+
+      MovieUpload: async (title,description,genre,duration,trailerUrl,thumbnail,movieUrl) => {
+        set({ isLoading: true, error: null });
+
+        const data = new FormData();
+        data.append("title", title);
+        data.append("description", description);
+        data.append("genre", genre);
+        data.append("duration", duration);
+        data.append("trailerUrl", trailerUrl);
+        data.append("thumbnail", thumbnail);
+        data.append("movieUrl", movieUrl);
+
+        try {
+          const response = await axios.post(
+            "http://localhost:8000/api/movies/upload",
+            data,
+          {
+            headers: { "Content-Type": "multipart/form-data" },
+          }
+      );
+
+      console.log("Server Response:", response.data);
+      return response.data;
+
+    } catch (error) {
+      console.error("Upload failed:", error);
+    } finally {
+      set({ isLoading: false });
+    }
+  },
     }),
     {
       name: "movie-store", // key in localStorage

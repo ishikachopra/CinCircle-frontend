@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import { useState } from "react";
 import { motion } from "framer-motion";
 import Input from "../../components/Input";
 import {
@@ -13,7 +13,7 @@ const Login = () => {
   
     const [email, setEmail] = useState("");
     const [password, setPassword] = useState("");
-    const { login, error, isLoading } = useAuthStore();
+    const { login, isLoading } = useAuthStore();
     const navigate = useNavigate();
 
     const handleSignIn = async (e) => {
@@ -93,9 +93,6 @@ const Login = () => {
                         onChange={(e) => setPassword(e.target.value)}
                     />
                     
-                    
-
-                    
 
                     <motion.button
                         className="w-full bg-purple-500 hover:bg-purple-600 text-white py-3 rounded"
@@ -113,7 +110,7 @@ const Login = () => {
                 </form>
 
                 <p className="mt-4 text-gray-400 text-center">
-                    Don't have an account?{" "}
+                    Don&apos;t have an account?{" "}
                     <Link to="/signup" className="text-purple-400">
                         SignUp
                     </Link>
