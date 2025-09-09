@@ -42,7 +42,7 @@ function CreateRoom({ onClose }) {
 
     try {
       
-      const res = await createRoom(roomName, isPrivate ? password : "0000", selectedMovie.id);
+      const res = await createRoom(roomName, isPrivate ? password : "0000", selectedMovie._id);
       const { channelName } = res.room;
       const { token, uid } = res;
 
