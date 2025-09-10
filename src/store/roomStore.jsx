@@ -14,6 +14,7 @@ export const useRoomStore = create((set) => ({
     token: null,
     uid:null,
     isLoading: false,
+    selectedMovie: null,
 
     createRoom: async (channelName, password , movieId) => {
         set({ isLoading: true });
@@ -31,7 +32,8 @@ export const useRoomStore = create((set) => ({
                 isLoading: false,
                 channelName: room.channelName,
                 token: room.token,
-                uid:room.uid
+                uid:room.uid,
+                selectedMovie: room.movieId,
             });
             return response.data;
         } catch (error) {
@@ -57,6 +59,7 @@ export const useRoomStore = create((set) => ({
                 channelName: room.channelName,
                 token: room.token,
                 uid: room.uid,
+                selectedMovie: room.movieUrl,
             });
     
             return response.data;

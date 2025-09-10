@@ -31,19 +31,19 @@ export const useMovieStore = create(
       },
 
       deleteMovieById: async (id) => {
-  set({ isLoading: true, error: null });
-  try {
-    const res = await axios.delete(`${API_URL}/${id}`);
+        set({ isLoading: true, error: null });
+        try {
+          const res = await axios.delete(`${API_URL}/${id}`);
 
-    // Update local state after deletion
-    set((state) => ({
-      movies: state.movies.filter((movie) => movie._id !== id),
-      isLoading: false,
-    }));
+          // Update local state after deletion
+          set((state) => ({
+            movies: state.movies.filter((movie) => movie._id !== id),
+            isLoading: false,
+        }));
 
-    console.log("Deleted:", res.data.message);
-    return res.data;
-  } catch (err) {
+      console.log("Deleted:", res.data.message);
+      return res.data;
+      } catch (err) {
     set({ error: err.message, isLoading: false });
     throw err; // so UI can catch
   }

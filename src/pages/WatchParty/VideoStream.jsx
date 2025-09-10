@@ -1,11 +1,11 @@
-import React, { useState, useEffect, useRef } from "react";
+import { useState, useEffect, useRef } from "react";
 import useAgoraStore from "../../store/agoraStore";
 // import useSocketStore from "../../store/socketStore";
 import io from "socket.io-client";
 import "./vid.css"
 import { FaMicrophone, FaMicrophoneSlash, FaVideo, FaVideoSlash, FaSignOutAlt } from 'react-icons/fa';
 import { useNavigate } from "react-router-dom";
-import { useMovieStore } from "../../store/movieStore";
+import {useRoomStore} from "../../store/roomStore";
 
 const socket = io("http://localhost:8000");
 
@@ -14,7 +14,7 @@ const VideoApp = () => {
   const [micEnabled, setMicEnabled] = useState(true);
   const [videoEnabled, setVideoEnabled] = useState(true);
   const videoRef = useRef(null);
-  const {selectedMovie}=useMovieStore();
+  const {selectedMovie}=useRoomStore();
 
   const {client,localTracks,setLocalTracks,setJoined}=useAgoraStore();
 
@@ -56,7 +56,7 @@ const VideoApp = () => {
 
   useEffect(() => {
     const video = videoRef.current;
-    console.log("selected movie : ",selectedMovie.movieUrl);
+    console.log("selected movie : ",selectedMovie);
     if (video) {
       const handlePlay = () => {
         socket.emit("video-play", video.currentTime);
@@ -189,7 +189,7 @@ const VideoApp = () => {
 
       <div className="w-full rounded-lg p-2 shadow-lg ">
         <video ref={videoRef} className="w-full rounded-lg shadow-lg flex flex-col justify-start items-start" controls>
-          <source src={selectedMovie.movieUrl} type="video/mp4" />
+          <source src={selectedMovie} type="video/mp4" />
           Your browser does not support the video tag.
         </video>
       </div>
