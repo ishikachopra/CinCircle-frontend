@@ -20,20 +20,20 @@ export const useRoomStore = create((set) => ({
         set({ isLoading: true });
         const {user} = useAuthStore.getState();
         try {
-            console.log('a');
+            
             const response = await axios.post(`${API_URL}/create-room/${movieId}`, {
                 channelName,
                 createdBy: user._id,
                 password,
             });
-            console.log('b');
+            console.log('ishika');
             const { room } = response.data; 
             set({
                 isLoading: false,
                 channelName: room.channelName,
                 token: room.token,
                 uid:room.uid,
-                selectedMovie: room.movieId,
+                selectedMovie: response.data.movieUrl,
             });
             return response.data;
         } catch (error) {
