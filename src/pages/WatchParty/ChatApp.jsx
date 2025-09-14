@@ -14,7 +14,15 @@ const ChatApp = ({ room, onClose }) => {
   const [message, setMessage] = useState("");
   const [messages, setMessages] = useState([]);
   const [users, setUsers] = useState([]);
-  const [setRooms] = useState([]);
+  
+  // Load saved messages when room changes
+  useEffect(() => {
+    if (socket && room) {
+      socket.emit("fetchMessages", { room });
+    }
+  }, [room]);
+  // eslint-disable-next-line no-unused-vars
+  const [rooms,setRooms] = useState([]);
   const [isDropdownVisible, setIsDropdownVisible] = useState(false);
   const [isUsersVisible, setIsUsersVisible] = useState(false);
   const [activity, setActivity] = useState("");
@@ -35,15 +43,27 @@ const ChatApp = ({ room, onClose }) => {
       socket.connect();
     }
 
-    socket.on("message", (message) => {
-      console.log("Received message:", message);
-    });
+    // Fetch messages when socket connects
+    if (room) {
+      socket.emit("fetchMessages", { room });
+    }
 
     return () => {
       socket.disconnect();
-      socket.off("message");
     };
-  }, []);
+  }, [room]);
+
+//   useEffect(() => {
+//   if (!socket) return;
+
+//   socket.on("loadMessages", (msgs) => {
+//     setMessages(msgs);
+//   });
+
+//   return () => {
+//     socket.off("loadMessages");
+//   };
+// }, [room]);
 
   useEffect(() => {
     const queryParams = new URLSearchParams(location.search);
@@ -54,7 +74,12 @@ const ChatApp = ({ room, onClose }) => {
       socket.emit("enterRoom", { name: userName, room });
     }
 
+    socket.on("loadMessages", (messages) => {
+      setMessages(messages);
+    });
+
     socket.on("message", (data) => {
+      console.log("Received message:", data)
       setActivity("");
       setMessages((prev) => [...prev, data]);
       scrollToBottom();
@@ -95,6 +120,9 @@ const ChatApp = ({ room, onClose }) => {
       socket.off("pollUpdate");
     };
   }, []);
+
+  
+
 
   useEffect(() => {
     scrollToBottom();

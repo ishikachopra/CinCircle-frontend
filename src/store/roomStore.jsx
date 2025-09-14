@@ -1,4 +1,5 @@
 import { create } from "zustand";
+import { persist } from "zustand/middleware";
 import { useAuthStore } from "./authStore";
 import axios from "axios";
 
@@ -9,7 +10,9 @@ const API_URL =
 
 axios.defaults.withCredentials = true;
 
-export const useRoomStore = create((set) => ({
+export const useRoomStore = create(
+    persist(
+        (set) => ({
     channelName: null,
     token: null,
     uid:null,
@@ -26,7 +29,6 @@ export const useRoomStore = create((set) => ({
                 createdBy: user._id,
                 password,
             });
-            console.log('ishika');
             const { room } = response.data; 
             set({
                 isLoading: false,
@@ -69,5 +71,11 @@ export const useRoomStore = create((set) => ({
             throw error;
         }
     },
-    
+}), {
+    name: 'room-storage',
+    partialize: (state) => ({
+        selectedMovie: state.selectedMovie,
+        token: state.token,
+        uid: state.uid
+    })
 }));
