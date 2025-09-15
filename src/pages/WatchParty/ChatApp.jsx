@@ -1,12 +1,11 @@
 
 import { useEffect, useState, useRef } from "react";
-import io from "socket.io-client";
+import { socket,connectSocket } from "../../store/socketStore";
 import { useLocation } from "react-router-dom";
 import { EllipsisVerticalIcon } from "@heroicons/react/24/solid";
 import EmojiPicker from "emoji-picker-react";
 import { Smile, Users, Send, PlusCircle } from "lucide-react";
 
-const socket = io("ws://localhost:8000");
 
 // eslint-disable-next-line react/prop-types
 const ChatApp = ({ room, onClose }) => {
@@ -15,12 +14,6 @@ const ChatApp = ({ room, onClose }) => {
   const [messages, setMessages] = useState([]);
   const [users, setUsers] = useState([]);
   
-  // Load saved messages when room changes
-  useEffect(() => {
-    if (socket && room) {
-      socket.emit("fetchMessages", { room });
-    }
-  }, [room]);
   // eslint-disable-next-line no-unused-vars
   const [rooms,setRooms] = useState([]);
   const [isDropdownVisible, setIsDropdownVisible] = useState(false);
@@ -33,17 +26,13 @@ const ChatApp = ({ room, onClose }) => {
   const [newOptions, setNewOptions] = useState([""]);
   const [selectedOptions, setSelectedOptions] = useState({});
   const [hasVoted, setHasVoted] = useState({});
-  // const { user } = useAuthStore();
 
   const chatDisplayRef = useRef(null);
   const location = useLocation();
 
   useEffect(() => {
-    if (!socket.connected) {
-      socket.connect();
-    }
+    connectSocket();
 
-    // Fetch messages when socket connects
     if (room) {
       socket.emit("fetchMessages", { room });
     }
@@ -53,17 +42,6 @@ const ChatApp = ({ room, onClose }) => {
     };
   }, [room]);
 
-//   useEffect(() => {
-//   if (!socket) return;
-
-//   socket.on("loadMessages", (msgs) => {
-//     setMessages(msgs);
-//   });
-
-//   return () => {
-//     socket.off("loadMessages");
-//   };
-// }, [room]);
 
   useEffect(() => {
     const queryParams = new URLSearchParams(location.search);

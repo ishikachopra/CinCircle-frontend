@@ -1,149 +1,168 @@
-import { create } from 'zustand';
-import { persist } from 'zustand/middleware';
-import AgoraRTC from 'agora-rtc-sdk-ng';
-import io from 'socket.io-client';
+// src/socket.js
+import { io } from "socket.io-client";
 
-const APP_ID = "e8dcd3eea8a34a20830c4c0975e18fd5";
-const TOKEN = "007eJxTYPA413hTTiVsDX+t+/rX6tWtRWLfTpjsTdCW/H+0JjHTQV2BIdUiJTnFODU10SLR2CTRyMDC2CDZJNnA0tw01dAiLcX08Kp36Q2BjAyCJX+ZGRkgEMRnYSjKz89lYAAALGcfpQ==";
+// Create ONE socket instance that is reused everywhere
+export const socket = io("ws://localhost:8000", {
+  autoConnect: false, // prevent auto-connecting multiple times
+  transports: ["websocket"], // force websockets (optional, reduces duplicate polling connections)
+});
 
-const socket = io('ws://localhost:8000');
-const agoraClient = AgoraRTC.createClient({ mode: 'rtc', codec: 'vp8' });
+// Optional helper to safely connect
+export const connectSocket = () => {
+  if (!socket.connected) {
+    socket.connect();
+  }
+};
 
-const useSocketStore = create(
-    persist(
-        (set, get) => ({
-            socket: socket,
-            joined: false,
-            roomId: null,
-            messages: [],
-            usersList: [],
-            roomList: [],
-            client: agoraClient,
-            localTracks: [],
-            remoteUsers: {},
 
-            setRoomId: (id) => set({ roomId: id }),
 
-            handleJoin: async (room, name,password,isAuthenticated, onClose, navigate, toast) => {
-                const { client, joined, localTracks, setLocalTracks } = get();
 
-                if (!isAuthenticated) {
-                    navigate("/login");
-                    toast.error("You have to login first");
-                    onClose();
-                    return;
-                }
-                if (joined) return toast.error("Already in a room!");
+// import { create } from 'zustand';
+// import { persist } from 'zustand/middleware';
+// import AgoraRTC from 'agora-rtc-sdk-ng';
+// import io from 'socket.io-client';
 
-                try {
-                    await client.join(APP_ID, room, TOKEN, null);
+// const APP_ID = "e8dcd3eea8a34a20830c4c0975e18fd5";
+// const TOKEN = "007eJxTYPA413hTTiVsDX+t+/rX6tWtRWLfTpjsTdCW/H+0JjHTQV2BIdUiJTnFODU10SLR2CTRyMDC2CDZJNnA0tw01dAiLcX08Kp36Q2BjAyCJX+ZGRkgEMRnYSjKz89lYAAALGcfpQ==";
 
-                    localTracks.forEach((track) => {
-                        track.stop();
-                        track.close();
-                    });
+// const socket = io('ws://localhost:8000');
+// const agoraClient = AgoraRTC.createClient({ mode: 'rtc', codec: 'vp8' });
 
-                    const [micTrack, camTrack] = await AgoraRTC.createMicrophoneAndCameraTracks();
-                    setLocalTracks([micTrack, camTrack]);
+// const useSocketStore = create(
+//     persist(
+//         (set, get) => ({
+//             socket: socket,
+//             joined: false,
+//             roomId: null,
+//             messages: [],
+//             usersList: [],
+//             roomList: [],
+//             client: agoraClient,
+//             localTracks: [],
+//             remoteUsers: {},
 
-                    set({ roomId: room, joined: true });
+//             setRoomId: (id) => set({ roomId: id }),
 
-                    // setTimeout(() => {
-                    //     camTrack.play("local-stream");
-                    // }, 500);
-                    if (room && password) {
-                            setTimeout(() => {
-                              navigate(`/join-chat-room?name=${name}&room=${room}`);
-                              onClose();
-                            }
-                        )}
-                } catch (error) {
-                    console.error("Error joining room:", error);
-                    toast.error("Failed to join room");
-                }
-            },
+//             handleJoin: async (room, name,password,isAuthenticated, onClose, navigate, toast) => {
+//                 const { client, joined, localTracks, setLocalTracks } = get();
 
-            setJoined: (status) => set({ joined: status }),
+//                 if (!isAuthenticated) {
+//                     navigate("/login");
+//                     toast.error("You have to login first");
+//                     onClose();
+//                     return;
+//                 }
+//                 if (joined) return toast.error("Already in a room!");
 
-            addMessage: (message) => set((state) => ({
-                messages: [...state.messages, message],
-            })),
+//                 try {
+//                     await client.join(APP_ID, room, TOKEN, null);
 
-            clearMessages: () => set({ messages: [] }),
+//                     localTracks.forEach((track) => {
+//                         track.stop();
+//                         track.close();
+//                     });
 
-            removeUserFromList: (uid) => set((state) => ({
-                usersList: state.usersList.filter(user => user.uid !== uid),
-            })),
+//                     const [micTrack, camTrack] = await AgoraRTC.createMicrophoneAndCameraTracks();
+//                     setLocalTracks([micTrack, camTrack]);
 
-            setRoomList: (rooms) => set({ roomList: rooms }),
+//                     set({ roomId: room, joined: true });
 
-            setLocalTracks: (tracks) => set({ localTracks: [...tracks] }),
+//                     // setTimeout(() => {
+//                     //     camTrack.play("local-stream");
+//                     // }, 500);
+//                     if (room && password) {
+//                             setTimeout(() => {
+//                               navigate(`/join-chat-room?name=${name}&room=${room}`);
+//                               onClose();
+//                             }
+//                         )}
+//                 } catch (error) {
+//                     console.error("Error joining room:", error);
+//                     toast.error("Failed to join room");
+//                 }
+//             },
 
-            setRemoteUsers: (user, action) => {
-                set((state) => {
-                    const updatedUsers = { ...state.remoteUsers };
-                    if (action === 'add') {
-                        updatedUsers[user.uid] = user;
-                    } else if (action === 'remove') {
-                        delete updatedUsers[user.uid];
-                    }
-                    return { remoteUsers: updatedUsers };
-                });
-            },
+//             setJoined: (status) => set({ joined: status }),
 
-            leaveCall: async () => {
-                const { setJoined, socket, roomId, localTracks, client } = get();
+//             addMessage: (message) => set((state) => ({
+//                 messages: [...state.messages, message],
+//             })),
 
-                if (roomId) {
-                    socket.emit('leave-room', { roomId });
-                }
+//             clearMessages: () => set({ messages: [] }),
 
-                localTracks.forEach((track) => {
-                    track.stop();
-                    track.close();
-                });
+//             removeUserFromList: (uid) => set((state) => ({
+//                 usersList: state.usersList.filter(user => user.uid !== uid),
+//             })),
 
-                set({ localTracks: [], remoteUsers: {}, joined: false, messages: [] });
+//             setRoomList: (rooms) => set({ roomList: rooms }),
 
-                await client.leave();
-            },
+//             setLocalTracks: (tracks) => set({ localTracks: [...tracks] }),
 
-            initSocketListeners: () => {
-                const { socket, addMessage, removeUserFromList } = get();
+//             setRemoteUsers: (user, action) => {
+//                 set((state) => {
+//                     const updatedUsers = { ...state.remoteUsers };
+//                     if (action === 'add') {
+//                         updatedUsers[user.uid] = user;
+//                     } else if (action === 'remove') {
+//                         delete updatedUsers[user.uid];
+//                     }
+//                     return { remoteUsers: updatedUsers };
+//                 });
+//             },
 
-                socket.on('message', (message) => {
-                    addMessage(message);
-                });
+//             leaveCall: async () => {
+//                 const { setJoined, socket, roomId, localTracks, client } = get();
 
-                socket.on('userList', ({users}) => {
-                    set({UsersList:users});
-                });
+//                 if (roomId) {
+//                     socket.emit('leave-room', { roomId });
+//                 }
 
-                socket.on('disconnect', (uid) => {
-                    removeUserFromList(uid);
-                });
+//                 localTracks.forEach((track) => {
+//                     track.stop();
+//                     track.close();
+//                 });
 
-                socket.on('roomList', ({rooms}) => {
-                    set({ roomList: rooms });
-                });
-            },
+//                 set({ localTracks: [], remoteUsers: {}, joined: false, messages: [] });
 
-            sendMessage: (message) => {
-                const { socket, roomId } = get();
-                socket.emit('message', { roomId, message });
-            },
-        }),
-        {
-            name: "socket-store", // Local storage key
-            partialize: (state) => ({
-                joined: state.joined,
-                roomId: state.roomId,
-                messages: state.messages,
-                usersList: state.usersList,
-                roomList: state.roomList,
-            }), // Persist only essential state
-        }
-    )
-);
+//                 await client.leave();
+//             },
 
-export default useSocketStore;
+//             initSocketListeners: () => {
+//                 const { socket, addMessage, removeUserFromList } = get();
+
+//                 socket.on('message', (message) => {
+//                     addMessage(message);
+//                 });
+
+//                 socket.on('userList', ({users}) => {
+//                     set({UsersList:users});
+//                 });
+
+//                 socket.on('disconnect', (uid) => {
+//                     removeUserFromList(uid);
+//                 });
+
+//                 socket.on('roomList', ({rooms}) => {
+//                     set({ roomList: rooms });
+//                 });
+//             },
+
+//             sendMessage: (message) => {
+//                 const { socket, roomId } = get();
+//                 socket.emit('message', { roomId, message });
+//             },
+//         }),
+//         {
+//             name: "socket-store", // Local storage key
+//             partialize: (state) => ({
+//                 joined: state.joined,
+//                 roomId: state.roomId,
+//                 messages: state.messages,
+//                 usersList: state.usersList,
+//                 roomList: state.roomList,
+//             }), // Persist only essential state
+//         }
+//     )
+// );
+
+// export default useSocketStore;
