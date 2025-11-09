@@ -18,6 +18,10 @@ export const useRoomStore = create(
     uid:null,
     isLoading: false,
     selectedMovie: null,
+    isPrivate:true,
+
+    setIsPrivate: (value) => set({ isPrivate: value }),
+
 
     createRoom: async (channelName, password , movieId) => {
         set({ isLoading: true });
@@ -68,6 +72,17 @@ export const useRoomStore = create(
         } catch (error) {
             console.error("Join Room Error:", error.response?.data || error.message);
             set({ isLoading: false });
+            throw error;
+        }
+    },
+
+    checkRoom: async (channelName) => {
+        try {
+            const response = await axios.get(`${API_URL}/check-room/${channelName}`);
+            set({ isPrivate: response.data.isPrivate });
+            return response.data.isPrivate;
+        } catch (error) {
+            console.error("Check Room Error:", error);
             throw error;
         }
     },

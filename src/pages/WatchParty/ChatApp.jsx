@@ -1,3 +1,4 @@
+/* eslint-disable react/prop-types */
 
 import { useEffect, useState, useRef } from "react";
 import { socket,connectSocket } from "../../store/socketStore";
@@ -7,7 +8,6 @@ import EmojiPicker from "emoji-picker-react";
 import { Smile, Users, Send, PlusCircle } from "lucide-react";
 
 
-// eslint-disable-next-line react/prop-types
 const ChatApp = ({ room, onClose }) => {
   const [name, setName] = useState("");
   const [message, setMessage] = useState("");
@@ -451,7 +451,7 @@ const ChatApp = ({ room, onClose }) => {
   );
 };
 
-// eslint-disable-next-line react/prop-types
+
 const UserList = ({ users }) => (
   <div className="flex items-center">
     <Users size={18} className="mr-2 text-purple-400" />

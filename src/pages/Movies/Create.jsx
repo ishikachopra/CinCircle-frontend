@@ -1,3 +1,4 @@
+ /* eslint-disable react/prop-types */
 import { useState, useEffect } from "react";
 import { motion } from "framer-motion";
 import AOS from "aos";
@@ -15,11 +16,11 @@ const APP_ID = import.meta.env.VITE_APP_ID;
 
 function CreateRoom({ onClose }) {
   const [roomName, setRoomName] = useState("");
-  const [isPrivate, setIsPrivate] = useState(true);
+  // const [isPrivate, setIsPrivate] = useState(true);
   const [password, setPassword] = useState("");
   // const [copied, setCopied] = useState(false);
 
-  const { createRoom } = useRoomStore();
+  const { createRoom , isPrivate, setIsPrivate} = useRoomStore();
   const { client, localTracks, setLocalTracks, setJoined } = useAgoraStore();
   const { user ,isAuthenticated} = useAuthStore();
   const {selectedMovie} = useMovieStore();
