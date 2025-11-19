@@ -1,6 +1,7 @@
 import { create } from "zustand";
 import { persist } from "zustand/middleware";
 import axios from "axios";
+import toast from "react-hot-toast";
 
 const API_URL =
   import.meta.env.MODE === "development"
@@ -34,6 +35,7 @@ export const useAuthStore = create(persist((set) => ({
       set({ isLoading: false });
       return response.data;  // Return successful response
     } catch (error) {
+      toast.error("Signup failed. Please try again.");
       const errorMessage = error.response?.data?.message || "Error signing up";
   
       set({
@@ -89,6 +91,7 @@ export const useAuthStore = create(persist((set) => ({
       // console.log("Updated user in Zustand:", useAuthStore.getState().user);
       
     } catch (error) {
+      toast.error("Login failed. Please check your credentials.");
       console.error("Login error:", error.response?.data || error);
       set({
         error: error.response?.data?.message || "Error logging in",

@@ -12,6 +12,7 @@ import { useRoomStore } from "../store/roomStore";
 
 const APP_ID = import.meta.env.VITE_APP_ID;
 
+// eslint-disable-next-line react/prop-types
 function JoinRoom({ onClose }) {
   const [room, setRoom] = useState("");
   const [password, setPassword] = useState("");
