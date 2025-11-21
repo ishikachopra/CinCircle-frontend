@@ -14,6 +14,7 @@ import MovieUploadForm from "./pages/Movies/Upload";
 import Room from "./pages/WatchParty/room";
 import Profile from "./pages/Profile/profile";
 
+// eslint-disable-next-line react/prop-types
 const Layout = ({ children }) => {
   const location = useLocation();
   const hideNavAndFooter = location.pathname === "/join-chat-room"; // Hide for this route
