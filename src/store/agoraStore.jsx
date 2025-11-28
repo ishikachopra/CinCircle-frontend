@@ -10,6 +10,7 @@ const useAgoraStore = create((set, get) => ({
 
     joined: false,
 
+    // eslint-disable-next-line no-unused-vars
     setLocalTracks: (tracks) => set((state) => ({
         localTracks: [...tracks],  // Ensure proper updates
     })),
@@ -29,7 +30,7 @@ const useAgoraStore = create((set, get) => ({
     setJoined: (status) => set({ joined: status }),
 
     leaveCall: async () => {
-        const { client, localTracks, setJoined } = get();
+        const { client, localTracks } = get();
 
         // Stop & release local tracks
         localTracks.forEach((track) => {

@@ -178,9 +178,9 @@ const Profile = () => {
                   <FaStar size={18} />
                 </div>
                 <div>
-                  <p className="text-sm text-gray-400">Favorite Genre</p>
+                  <p className="text-sm text-gray-400">Subscription</p>
                   <p className="font-medium">
-                    {user.favoriteGenre || "Not specified"}
+                    {user.subscription || "Not specified"}
                   </p>
                 </div>
               </div>

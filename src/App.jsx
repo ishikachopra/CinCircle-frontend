@@ -9,10 +9,17 @@ import Verify from "./pages/Authorization/Verify";
 import ForgotPassword from "./pages/Authorization/ForgotPassword";
 import ResetPasswordPage from "./pages/Authorization/ResetPassword";
 import { Toaster } from "react-hot-toast";
-import { BrowserRouter as Router, Routes, Route, useLocation } from "react-router-dom";
+import {
+  BrowserRouter as Router,
+  Routes,
+  Route,
+  useLocation,
+} from "react-router-dom";
 import MovieUploadForm from "./pages/Movies/Upload";
 import Room from "./pages/WatchParty/room";
 import Profile from "./pages/Profile/profile";
+import { Payment } from "./pages/payment";
+import { ProtectedRoute } from "./components/routes/ProtectedRoute";
 
 // eslint-disable-next-line react/prop-types
 const Layout = ({ children }) => {
@@ -39,10 +46,43 @@ function App() {
           <Route path="/signup" element={<SignUp />} />
           <Route path="/verify-email" element={<Verify />} />
           <Route path="/forgot-password" element={<ForgotPassword />} />
-          <Route path="/user-profile" element={<Profile />} />
-          <Route path="/reset-password/:token" element={<ResetPasswordPage />} />
-          <Route path="/movie-upload-form" element={<MovieUploadForm />} />
-          <Route path="/join-chat-room" element={<Room />} />
+          <Route
+            path="/reset-password/:token"
+            element={<ResetPasswordPage />}
+          />
+
+          <Route
+            path="/user-profile"
+            element={
+              <ProtectedRoute>
+                <Profile />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/payment"
+            element={
+              <ProtectedRoute>
+                <Payment />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/movie-upload-form"
+            element={
+              <ProtectedRoute>
+                <MovieUploadForm />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/join-chat-room"
+            element={
+              <ProtectedRoute>
+                <Room />
+              </ProtectedRoute>
+            }
+          />
         </Routes>
       </Layout>
 

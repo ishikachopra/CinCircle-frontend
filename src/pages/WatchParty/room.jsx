@@ -16,7 +16,7 @@ const Room = () => {
   };
 
   return (
-    <div className="flex mt-2 relative h-screen">
+    <div className="flex relative">
       <div className={`flex-grow ${isChatVisible ? "w-2/3" : "w-full"}`}>
         <VideoApp  />
       </div>

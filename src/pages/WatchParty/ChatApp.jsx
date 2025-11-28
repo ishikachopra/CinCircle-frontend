@@ -1,21 +1,20 @@
 /* eslint-disable react/prop-types */
 
 import { useEffect, useState, useRef } from "react";
-import { socket,connectSocket } from "../../store/socketStore";
+import { socket, connectSocket } from "../../store/socketStore";
 import { useLocation } from "react-router-dom";
 import { EllipsisVerticalIcon } from "@heroicons/react/24/solid";
 import EmojiPicker from "emoji-picker-react";
 import { Smile, Users, Send, PlusCircle } from "lucide-react";
-
 
 const ChatApp = ({ room, onClose }) => {
   const [name, setName] = useState("");
   const [message, setMessage] = useState("");
   const [messages, setMessages] = useState([]);
   const [users, setUsers] = useState([]);
-  
+
   // eslint-disable-next-line no-unused-vars
-  const [rooms,setRooms] = useState([]);
+  const [rooms, setRooms] = useState([]);
   const [isDropdownVisible, setIsDropdownVisible] = useState(false);
   const [isUsersVisible, setIsUsersVisible] = useState(false);
   const [activity, setActivity] = useState("");
@@ -42,7 +41,6 @@ const ChatApp = ({ room, onClose }) => {
     };
   }, [room]);
 
-
   useEffect(() => {
     const queryParams = new URLSearchParams(location.search);
     const userName = queryParams.get("name");
@@ -57,7 +55,7 @@ const ChatApp = ({ room, onClose }) => {
     });
 
     socket.on("message", (data) => {
-      console.log("Received message:", data)
+      console.log("Received message:", data);
       setActivity("");
       setMessages((prev) => [...prev, data]);
       scrollToBottom();
@@ -98,9 +96,6 @@ const ChatApp = ({ room, onClose }) => {
       socket.off("pollUpdate");
     };
   }, []);
-
-  
-
 
   useEffect(() => {
     scrollToBottom();
@@ -160,8 +155,8 @@ const ChatApp = ({ room, onClose }) => {
   };
 
   return (
-    <main className="bg-gradient-to-b from-gray-900 to-black min-h-screen p-4 flex items-center justify-center">
-      <div className="flex flex-col h-[90vh] w-full max-w-3xl mx-auto bg-gray-900 shadow-2xl rounded-2xl border border-purple-900/50 overflow-hidden">
+    <main className="bg-black min-h-screen p-4 flex items-center justify-center h-full">
+      <div className="flex flex-col h-full w-full max-w-3xl mx-auto bg-gray-900 shadow-2xl rounded-2xl border border-purple-900/50 overflow-hidden">
         {/* Header */}
         <div className="bg-gradient-to-r from-purple-900 to-indigo-900 text-white py-4 px-6 text-lg font-bold rounded-t-lg shadow-md flex justify-between items-center">
           <div className="flex items-center space-x-2">
@@ -450,7 +445,6 @@ const ChatApp = ({ room, onClose }) => {
     </main>
   );
 };
-
 
 const UserList = ({ users }) => (
   <div className="flex items-center">

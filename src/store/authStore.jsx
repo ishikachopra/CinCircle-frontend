@@ -177,4 +177,30 @@ export const useAuthStore = create(persist((set) => ({
       throw error;
     }
   },
+  updateSubscription: async (newPlan) => {
+    set({ isLoading: true, error: null });
+    try {
+      const response = await axios.patch(`${API_URL}/update-subscription`, {
+        plan: newPlan,
+      });
+      if(response.status==401){
+        toast.error("Please login to update subscription.");
+        set({isLoading:false, error:"Unauthorized"});
+        return;
+      }
+      set((state) => ({
+        user: { ...state.user, subscription: newPlan },
+        isLoading: false,
+      }));
+      toast.success("Subscription updated successfully!");
+    } catch (error) {
+      set({
+        isLoading: false,
+        error:
+          error.response?.data?.message || "Error updating subscription",
+      });
+      toast.error("Failed to update subscription.");
+      throw error;
+    }
+  },
 })));
