@@ -3,6 +3,7 @@ import { useRef } from "react";
 import { FaCheck } from "react-icons/fa";
 import { useNavigate } from "react-router-dom";
 import { subscriptions } from "../../../constants/SubscriptionConfig";
+import { useAuthStore } from "../../../store/authStore";
 
 // eslint-disable-next-line react/prop-types
 const Card = ({ children, delay, isCenter, isUltimate }) => {
@@ -81,7 +82,9 @@ const FeatureItem = ({ text, delay, isUltimate }) => {
 
 export default function Subscription() {
   const sectionRef = useRef(null);
+  const { user } = useAuthStore();
   const navigate = useNavigate();
+  const currentPlan = subscriptions[user?.subscription];
   const isSectionInView = useInView(sectionRef, {
     once: false,
     margin: "-100px",
@@ -161,14 +164,14 @@ export default function Subscription() {
               <Button
                 isUltimate={sub.isUltimate}
                 onClick={() => {
-                  navigate(
-                    `/payment?plan=${encodeURIComponent(
-                      sub.title.toLowerCase()
-                    )}`
-                  );
+                  navigate(`/payment?plan=${encodeURIComponent(sub.title)}`);
                 }}
               >
-                {sub.title === "Basic" ? "Get Started" : "Subscribe Now"}
+                {sub.rank == currentPlan?.rank
+                  ? "Current Plan"
+                  : sub.rank < currentPlan?.rank
+                    ? "View Plan"
+                    : "Upgrade"}
               </Button>
             </div>
           </Card>

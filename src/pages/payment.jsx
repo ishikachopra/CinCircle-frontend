@@ -13,26 +13,28 @@ export const Payment = () => {
   const plan = queryParams.get("plan");
   const navigate = useNavigate();
 
-  const selectedPlan = subscriptions[plan?.toLowerCase()];
+  const selectedPlan = subscriptions[plan];
+  const currentPlan = subscriptions[user?.subscription];
 
-  const validPlans = ["basic", "premium", "ultimate"];
+  const validPlans = ["Basic", "Premium", "Ultimate"];
 
   const [isProcessing, setIsProcessing] = React.useState(false);
 
-  if (!validPlans.includes(plan?.toLowerCase())) {
+  if (!validPlans.includes(plan)) {
     toast.error("Invalid subscription plan");
     return <Navigate to="/#subscription" replace />;
   }
-  if (user.subscription === selectedPlan.title.toLowerCase()) {
-    toast.error(`You are already on the ${selectedPlan.title} plan`);
-    return <Navigate to="/#subscription" replace />;
-  }
-  if (user.subscriptions === "ultimate" && plan === "premium") {
-    toast.error(
-      "You already have a higher plan. Downgrade will start next cycle."
-    );
-    return <Navigate to="/#subscription" replace />;
-  }
+
+  // if (user.subscription === selectedPlan.title.toLowerCase()) {
+  //   toast.error(`You are already on the ${selectedPlan.title} plan`);
+  //   return <Navigate to="/#subscription" replace />;
+  // }
+  // if (user.subscriptions === "ultimate" && plan === "premium") {
+  //   toast.error(
+  //     "You already have a higher plan. Downgrade will start next cycle."
+  //   );
+  //   return <Navigate to="/#subscription" replace />;
+  // }
 
   const handlePayment = async () => {
     if (!plan) {
@@ -87,7 +89,8 @@ export const Payment = () => {
               Complete Your Subscription
             </h1>
             <p className="text-gray-300 text-lg">
-              Unlock premium features and join the watch party revolution
+              Unlock {selectedPlan.title} features and join the watch party
+              revolution
             </p>
           </motion.div>
 
@@ -99,16 +102,26 @@ export const Payment = () => {
             <div className="absolute inset-0 bg-gradient-to-r from-purple-600/10 to-indigo-600/10 opacity-0 hover:opacity-100 transition-opacity duration-300"></div>
 
             <div className="relative z-10">
+              {/* Current Plan Badge */}
+              {user?.subscription && (
+                <div className="mb-6 inline-flex items-center gap-2 px-4 py-2 rounded-full bg-blue-950/50 border border-blue-500/30">
+                  <span className="text-sm text-blue-200">Current Plan:</span>
+                  <span className="font-semibold text-blue-300">
+                    {currentPlan.title}
+                  </span>
+                </div>
+              )}
+
               {/* Plan Header */}
               <div className="flex items-start justify-between mb-8">
                 <div>
-                  <span className="text-5xl mb-4">{selectedPlan.icon}</span>
-                  <span className="text-4xl font-bold mb-2 px-4 mb-10">
+                  {/* <span className="text-5xl mb-4">{selectedPlan.icon}</span> */}
+                  <span className="text-4xl font-bold ">
                     {selectedPlan.title}
                   </span>
 
                   <div className="flex items-baseline gap-1">
-                    <span className="text-3xl font-bold text-transparent bg-gradient-to-r from-purple-400 to-indigo-400 bg-clip-text">
+                    <span className="text-2xl font-bold text-transparent bg-gradient-to-r from-purple-400 to-indigo-400 bg-clip-text">
                       {selectedPlan.price}
                     </span>
                     <span className="text-gray-400">{selectedPlan.period}</span>
@@ -169,7 +182,7 @@ export const Payment = () => {
               </div>
 
               {/* Button */}
-              {selectedPlan.title !== "Basic" && (
+              {selectedPlan.rank > currentPlan.rank && (
                 <motion.button
                   whileHover={{ scale: 1.02 }}
                   whileTap={{ scale: 0.98 }}
